@@ -68,6 +68,46 @@ async function checkService(
     }
 }
 
+async function checkDatabase(request: APIRequestContext): Promise<CheckRow | null> {
+    const expected = process.env.E2E_EXPECTED_DB;
+    if (!expected) {
+        return null;
+    }
+
+    try {
+        const response = await request.get(`${apiURL}/health`, { timeout: 5000, failOnStatusCode: false });
+        if (!response.ok()) {
+            return {
+                item: 'Base de datos',
+                status: 'FALTA',
+                detail: `no se pudo consultar /health (${response.status()})`,
+            };
+        }
+
+        const body = await response.json();
+        const actual = body?.data?.db ?? body?.db;
+        if (!actual) {
+            return {
+                item: 'Base de datos',
+                status: 'FALTA',
+                detail: 'la API no informa la base (¿E2E_MODE=1?)',
+            };
+        }
+
+        return {
+            item: 'Base de datos',
+            status: actual === expected ? 'OK' : 'FALTA',
+            detail: `${actual} (esperada ${expected})`,
+        };
+    } catch (error) {
+        return {
+            item: 'Base de datos',
+            status: 'FALTA',
+            detail: `${apiURL}/health (${(error as Error).message})`,
+        };
+    }
+}
+
 function printTable(rows: CheckRow[]): void {
     const itemWidth = Math.max('Item'.length, ...rows.map((row) => row.item.length));
     const statusWidth = Math.max('Estado'.length, ...rows.map((row) => row.status.length));
@@ -94,6 +134,14 @@ export async function runPreflight(request: APIRequestContext): Promise<void> {
     rows.push(await checkService(request, 'API', apiURL));
     if (rows.some((row) => row.status === 'FALTA')) {
         failures.push('app/API no responden');
+    }
+
+    const dbRow = await checkDatabase(request);
+    if (dbRow) {
+        rows.push(dbRow);
+        if (dbRow.status === 'FALTA') {
+            failures.push(`base de datos: ${dbRow.detail}`);
+        }
     }
 
     for (const role of E2E_ROLES) {
@@ -150,6 +198,25 @@ export async function runPreflight(request: APIRequestContext): Promise<void> {
     process.stdout.write(
         `[E2E] Tests env-gated: renaper=${gates.renaper}, pin=${gates.pin}, org=${gates.org}\n`,
     );
+
+    const servicesDown = rows
+        .filter((row) => (row.item === 'App' || row.item === 'API') && row.status === 'FALTA')
+        .map((row) => row.item);
+
+    if (servicesDown.length) {
+        throw new Error(
+            `[E2E] App/API no disponibles (${servicesDown.join(', ')}). ` +
+            'Levantá la app con `npx ng serve` y la API en 4000, o usá E2E_START_APP=1. ' +
+            'Sin servicios la suite no puede ejecutarse.',
+        );
+    }
+
+    if (dbRow?.status === 'FALTA') {
+        throw new Error(
+            `[E2E] La API no está usando la base esperada (${process.env.E2E_EXPECTED_DB}): ${dbRow.detail}. ` +
+            'Levantá la API con `npm run dev:e2e` antes de correr la suite.',
+        );
+    }
 
     if (process.env.E2E_STRICT_ENV === '1' && failures.length) {
         throw new Error(`[E2E] Preflight estricto falló: ${failures.join('; ')}`);

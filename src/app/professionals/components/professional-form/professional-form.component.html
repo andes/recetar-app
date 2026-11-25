@@ -286,7 +286,7 @@
                                         </mat-card>
                                     </div>
                                 </div>
-                                <button matButton="raised" color="primary" type="button" (click)="addSupply()"
+                                <button matButton="elevated" color="primary" type="button" (click)="addSupply()"
                                     *ngIf="suppliesForm.controls.length < maxQSupplies">
                                     Agregar medicamento
                                 </button>
@@ -295,12 +295,12 @@
                             <div fxLayout="row" fxLayoutAlign="center">
                                 <div fxLayout="row" fxLayoutAlign="center" fxLayoutGap="20px" *ngIf="!isSubmit"
                                     fxFlex="100%">
-                                    <button matButton="raised" type="button" *ngIf="isEdit" fxFlex="100%"
+                                    <button matButton="elevated" type="button" *ngIf="isEdit" fxFlex="100%"
                                         (click)="clearForm(professionalNgForm)">
                                         Cancelar
                                     </button>
 
-                                    <button matButton="raised" color="primary" type="submit" fxFlex="100%">
+                                    <button matButton="elevated" color="primary" type="submit" fxFlex="100%">
                                         Crear
                                     </button>
                                 </div>

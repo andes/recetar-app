@@ -20,7 +20,7 @@ function mockValidatedPatient(id: string): Record<string, unknown> {
         lastName: 'Validado E2E',
         sex: testData.renaper.positiveSex,
         fechaNac: '1990-01-01T00:00:00.000Z',
-        cuil: '20320569746',
+        cuil: '20990000027',
         status: 'validado',
         estado: 'validado',
         contactos: [],

@@ -154,7 +154,7 @@ test.describe('Registro', () => {
             await route.fulfill({
                 status: 200,
                 contentType: 'application/javascript',
-                body: `window.turnstile = { render: () => 'e2e-widget', reset: () => {}, remove: () => {}, getResponse: () => undefined };`,
+                body: 'window.turnstile = { render: () => \'e2e-widget\', reset: () => {}, remove: () => {}, getResponse: () => undefined };',
             });
         });
 
@@ -172,7 +172,7 @@ test.describe('Registro', () => {
             await route.fulfill({
                 status: 200,
                 contentType: 'application/javascript',
-                body: `window.turnstile = { render: () => 'e2e-widget', reset: () => {}, remove: () => {}, getResponse: () => undefined };`,
+                body: 'window.turnstile = { render: () => \'e2e-widget\', reset: () => {}, remove: () => {}, getResponse: () => undefined };',
             });
         });
 
@@ -224,8 +224,8 @@ test.describe('Registro', () => {
         });
 
         await page.goto('/auth/new-user');
-        await page.getByLabel('DNI').fill('26810582');
-        await page.getByLabel('CUIL').fill('27268105829');
+        await page.getByLabel('DNI').fill('99999998');
+        await page.getByLabel('CUIL').fill('20999999981');
         await page.getByLabel('N° matrícula provincial').fill('5488');
         await page.getByLabel('Profesión').selectOption({ label: 'Médico' });
         await page.getByLabel('Fecha de egreso').fill('2020-01-01');
@@ -289,7 +289,7 @@ test.describe('Registro', () => {
         });
 
         await page.goto('/auth/new-user-pharmacist');
-        await page.getByLabel('CUIT de la farmacia').fill('27268105829');
+        await page.getByLabel('CUIT de la farmacia').fill('27999999994');
         await page.getByLabel('N° disposición de habilitación').fill('12345');
         await page.getByLabel('Matrícula del director técnico').fill('5488');
         await page.getByLabel('Vencimiento de habilitación').fill('2030-01-01');
@@ -303,9 +303,7 @@ test.describe('Registro', () => {
         expect(String(registerPayload!['captcha'])).toBe('e2e-captcha');
     });
 
-    // Bloqueado por bug de producto: el template de confirm-update usa
-    // `matButton="raised"`, apariencia no soportada por Angular Material M3.
-    test.fixme('confirma la actualización de datos @SES-005', async ({ page }) => {
+    test('confirma la actualización de datos @SES-005', async ({ page }) => {
         await page.route('**/api/users/confirm-email-update', async (route) => {
             await route.fulfill({
                 status: 200,
