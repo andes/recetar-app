@@ -2,45 +2,42 @@
     *ngIf="prescription"
     class="dispense-item"
     [selected]="selected"
+    [hasIcon]="true"
+    [iconActions]="true"
     [class.dispensed]="isDispensed"
     [class.expired]="isExpired"
     (select)="onSelect()"
 >
+    <ui-med-avatar itemIcon icon="medication"></ui-med-avatar>
+
     <div itemContent>
         <div class="chip-row">
-            <div class="rx-head">
-                <mat-icon class="sm text-secondary">event</mat-icon>
-                <strong class="text-sm">{{
-                    creationDate | date: "d MMM yyyy"
-                }}</strong>
-            </div>
-            <ui-badge-chip [status]="status"></ui-badge-chip>
-            <ui-badge-chip [variant]="daysToExpire < 5 ? 'error' : 'warning'"
-                *ngIf="isPending && daysToExpire !== null && daysToExpire < 10">
-                Vence en {{ daysToExpire }}
-                {{ daysToExpire === 1 ? "día" : "días" }}
+            <ui-badge-chip *ngFor="let badge of badges; trackBy: trackByBadge" [variant]="badge.variant">
+                {{ badge.label }}
             </ui-badge-chip>
-            <ui-undo-countdown
-                *ngIf="canCancelDispense"
-                [dispensedAt]="dispensedAt"
-            ></ui-undo-countdown>
         </div>
 
-        <div class="rx-head">
-            <mat-icon class="sm text-secondary">pill</mat-icon>
-            <div class="rx-title">
-                <h3 class="text-subtitle">{{ medicineName | titlecase }}</h3>
-                <strong *ngIf="medicineType" class="med-type {{ medicineType }}">
-                    {{ medicineType | titlecase }}
-                </strong>
-            </div>
+        <div
+            class="text-subtitle title-two-lines"
+            [class.title-dispensed]="isDispensed"
+            [class.title-expired]="isExpired"
+            [title]="medicineName | titlecase">
+            {{ medicineName | titlecase }}
         </div>
 
-        <ui-entity icon="person" [container]="false">
-            <span entityName class="truncate">{{ patientFullName | titlecase }}</span>
-            <small entityMeta class="text-xs text-secondary" *ngIf="patientDni">DNI {{ patientDni }}</small>
-            <small entityMeta class="text-xs text-secondary" *ngIf="!patientDni">Sin DNI</small>
-        </ui-entity>
+        <div class="chip-row text-xs mono text-secondary" *ngIf="metaItems.length">
+            <ng-container *ngFor="let item of metaItems; let i = index; trackBy: trackByMeta">
+                <span *ngIf="i > 0">·</span>
+
+                <span *ngIf="!item.date" class="truncate" [title]="item.value">
+                    {{ item.titlecase ? (item.value | titlecase) : item.value }}
+                </span>
+
+                <span *ngIf="item.date">
+                    <ng-container *ngIf="item.value">{{ item.value }} </ng-container>{{ item.date | date: "d MMM yyyy" }}
+                </span>
+            </ng-container>
+        </div>
 
         <div class="publication-warning" *ngIf="publicationWarning">
             <mat-icon class="sm text-secondary">warning</mat-icon>
@@ -49,35 +46,52 @@
     </div>
 
     <div itemActions>
-        <button matButton="tonal" class="block" (click)="onPrint()">
-            <mat-icon>print</mat-icon> Imprimir
-        </button>
-        <button
-            [matButton]="isPending && !blockedByPublication ? 'filled' : 'outlined'"
-            color="secondary"
-            class="block"
-            [disabled]="!isPending || blockedByPublication"
-            (click)="onDispense()"
-            *ngIf="!isDispensed"
-        >
-            <mat-icon>done_all</mat-icon> Dispensar
-        </button>
-        <span
-            *ngIf="isDispensed"
-            class="undo-btn-wrap"
-            [matTooltip]="
-                undoDisabled ? 'Ya no se puede deshacer la dispensa' : ''
-            "
-            matTooltipPosition="above"
-        >
-            <button
-                matButton="outlined"
-                class="mat-warn block"
-                [disabled]="undoDisabled"
-                (click)="onCancelDispense()"
-            >
-                <mat-icon>undo</mat-icon> Deshacer
-            </button>
-        </span>
+        <div class="dispense-actions">
+            <div class="dispense-action-row">
+                <button
+                    type="button"
+                    matIconButton
+                    matTooltip="Imprimir"
+                    matTooltipPosition="above"
+                    aria-label="Imprimir"
+                    (click)="onPrint()">
+                    <mat-icon>print</mat-icon>
+                </button>
+
+                <button
+                    *ngIf="!isDispensed"
+                    type="button"
+                    matIconButton
+                    [class.mat-primary]="isPending && !blockedByPublication"
+                    matTooltip="Dispensar"
+                    matTooltipPosition="above"
+                    aria-label="Dispensar"
+                    [disabled]="!isPending || blockedByPublication"
+                    (click)="onDispense()">
+                    <mat-icon>done_all</mat-icon>
+                </button>
+
+                <span
+                    *ngIf="isDispensed"
+                    class="undo-btn-wrap"
+                    [matTooltip]="undoDisabled ? 'Ya no se puede deshacer la dispensa' : 'Deshacer'"
+                    matTooltipPosition="above">
+                    <button
+                        type="button"
+                        matIconButton
+                        class="mat-warn"
+                        aria-label="Deshacer"
+                        [disabled]="undoDisabled"
+                        (click)="onCancelDispense()">
+                        <mat-icon>undo</mat-icon>
+                    </button>
+                </span>
+            </div>
+
+            <ui-undo-countdown
+                *ngIf="canCancelDispense"
+                [dispensedAt]="dispensedAt">
+            </ui-undo-countdown>
+        </div>
     </div>
 </ui-list-item>

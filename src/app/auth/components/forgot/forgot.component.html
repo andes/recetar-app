@@ -18,15 +18,15 @@
                 Por favor, ingrese su usuario. Recibirá un correo electrónico con instrucciones para restablecer su contraseña.
             </p>
 
-            <form [formGroup]="forgotForm" #forgotNgForm="ngForm"
-                (ngSubmit)="onSubmitEvent(forgotForm, forgotNgForm)">
+            <form [formGroup]="forgotForm" (ngSubmit)="onSubmit()">
                 <app-form-field type="text" label="Usuario" [control]="usuario"
-                    placeholder="Ingrese su Usuario"
+                    placeholder="Ingrese su Usuario" [submitted]="submitted"
                     [errors]="{ required: 'Usuario es requerido' }">
                 </app-form-field>
 
                 @if (error) {
-                    <ui-alert variant="error" [fullwidth]="true">{{ error }}</ui-alert>
+                    <ui-alert variant="error" [fullwidth]="true"
+                        [description]="errorDescription">{{ error }}</ui-alert>
                 }
 
                 <div class="form-actions">

@@ -13,6 +13,7 @@ import { UiSearchBarComponent } from '@shared/ui/search-bar.component';
 import { UiDrawerComponent } from '@shared/ui/drawer.component';
 import { UiEmptyStateComponent } from '@shared/ui/empty-state.component';
 import { UiListItemComponent } from '@shared/ui/list-item.component';
+import { UiMedAvatarComponent } from '@shared/ui/med-avatar.component';
 import { UiEntityComponent } from '@shared/ui/entity.component';
 import { UiBadgeChipComponent } from '@shared/ui/badge-chip.component';
 import { UiDetailPanelComponent } from '@shared/ui/detail-panel.component';
@@ -48,6 +49,7 @@ import { DocumentsRoutingModule, routingComponents } from './documents-routing.m
         UiDrawerComponent,
         UiEmptyStateComponent,
         UiListItemComponent,
+        UiMedAvatarComponent,
         UiEntityComponent,
         UiBadgeChipComponent,
         UiDetailPanelComponent,

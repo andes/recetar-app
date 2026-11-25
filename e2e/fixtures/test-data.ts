@@ -84,13 +84,13 @@ export const renaperEnabled = process.env.E2E_RENAPER_ENABLED === '1';
 
 export const testData = {
     patient: {
-        dni: process.env.E2E_PATIENT_DNI || '39128595',
+        dni: process.env.E2E_PATIENT_DNI || '99000001',
         sex: process.env.E2E_PATIENT_SEX || 'Masculino'
     },
     renaper: {
-        positiveDni: process.env.E2E_RENAPER_POSITIVE_DNI || '32056974',
+        positiveDni: process.env.E2E_RENAPER_POSITIVE_DNI || '99000002',
         positiveSex: process.env.E2E_RENAPER_POSITIVE_SEX || 'Masculino',
-        negativeDni: process.env.E2E_RENAPER_NEGATIVE_DNI || '32056975',
+        negativeDni: process.env.E2E_RENAPER_NEGATIVE_DNI || '99000003',
         negativeSex: process.env.E2E_RENAPER_NEGATIVE_SEX || 'Masculino'
     },
     patientWithoutDni: {
@@ -101,7 +101,7 @@ export const testData = {
     medicationQuery: process.env.E2E_MEDICATION_QUERY || 'ibuprofeno',
     medicationQueryAlternative: process.env.E2E_MEDICATION_QUERY_ALT || 'paracetamol',
     medicationQueryWithoutResults: process.env.E2E_MEDICATION_QUERY_EMPTY || 'zzzzsinresultados',
-    pharmacyCuil: process.env.E2E_PHARMACY_CUIL || '27226637724',
+    pharmacyCuil: process.env.E2E_PHARMACY_CUIL || '27999999994',
     organizationPublicName: process.env.E2E_ORG_PUBLIC_NAME || '',
     organizationPrivateName: process.env.E2E_ORG_PRIVATE_NAME || '',
     pin: process.env.E2E_PIN_VALUE || '1234',

@@ -1,16 +1,20 @@
-<aside class="sidebar" [class.collapsed]="collapsed" [class.overlay-open]="overlayOpen">
-  <div class="sidebar-brand" [class.collapsed]="collapsed">
-    <img [src]="logoPath" alt="RecetAR" class="sidebar-logo">
-  </div>
-
+<aside class="sidebar" [class.collapsed]="collapsedForView" [class.overlay-open]="overlayOpen">
   <mat-nav-list>
     <a *ngFor="let item of items" mat-list-item
       [routerLink]="item.route"
       routerLinkActive="active-item"
-      [matTooltip]="collapsed ? item.label : ''"
+      [matTooltip]="collapsedForView ? item.label : ''"
       matTooltipPosition="right">
       <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-      <span matListItemTitle [class.visually-hidden]="collapsed">{{ item.label }}</span>
+      <span matListItemTitle [class.visually-hidden]="collapsedForView">{{ item.label }}</span>
     </a>
   </mat-nav-list>
 </aside>
+
+<button type="button" class="edge-handle" (click)="toggle()"
+  [attr.aria-label]="collapsedForView ? 'Expandir menú' : 'Colapsar menú'"
+  [attr.aria-expanded]="!collapsedForView"
+  [matTooltip]="collapsedForView ? 'Expandir menú' : 'Colapsar menú'"
+  matTooltipPosition="right">
+  <mat-icon>{{ collapsedForView ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+</button>

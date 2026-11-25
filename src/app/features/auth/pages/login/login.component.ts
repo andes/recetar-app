@@ -1,22 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, AbstractControl, FormGroupDirective, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { AuthService } from '@auth/services/auth.service';
-import { AmbitoService } from '@auth/services/ambito.service';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { ThemePalette } from '@angular/material/core';
-import { DialogComponent } from '@auth/components/dialog/dialog.component';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
-import { take } from 'rxjs/operators';
-import { FlexLayoutModule } from '@angular/flex-layout';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { finalize } from 'rxjs/operators';
+import { AuthService } from '@auth/services/auth.service';
+import { AmbitoService } from '@auth/services/ambito.service';
 import { CanvasComponent } from '@shared/components/layout/canvas/canvas.component';
 import { FormFieldComponent } from '@shared/components/form-field/form-field.component';
+import { UiAlertComponent } from '@shared/ui';
+import { normalizeHttpError } from '@shared/utils/http-error.util';
+import { ErrorAction, ErrorAlertVariant, resolveErrorPresentation } from '@shared/utils/error-presentation.util';
 
 @Component({
     selector: 'app-login',
@@ -25,27 +19,22 @@ import { FormFieldComponent } from '@shared/components/form-field/form-field.com
     standalone: true,
     imports: [
         ReactiveFormsModule,
-        FormsModule,
         RouterModule,
-        FlexLayoutModule,
-        MatCardModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatIconModule,
         MatButtonModule,
         MatProgressSpinnerModule,
-        MatDialogModule,
         CanvasComponent,
         FormFieldComponent,
+        UiAlertComponent,
     ]
 })
 export class LoginComponent implements OnInit {
 
     loginForm: FormGroup;
-    error: string;
-    readonly spinnerColor: ThemePalette = 'primary';
-    readonly spinnerDiameter: number = 30;
-    showSubmit = false;
+    serverError: string | null = null;
+    serverErrorDescription: string | null = null;
+    serverErrorVariant: ErrorAlertVariant = 'error';
+    serverErrorAction: ErrorAction | null = null;
+    isSubmitting = false;
     hide = true;
     submitted = false;
     readonly loginErrors: Record<string, string> = { required: 'Este campo es obligatorio' };
@@ -54,8 +43,7 @@ export class LoginComponent implements OnInit {
         private fBuilder: FormBuilder,
         private authService: AuthService,
         private ambitoSrevice: AmbitoService,
-        private router: Router,
-        public dialog: MatDialog
+        private router: Router
     ) { }
 
     ngOnInit(): void {
@@ -69,12 +57,22 @@ export class LoginComponent implements OnInit {
         });
     }
 
-    onSubmitEvent(loginForm: FormGroup, loginNgForm: FormGroupDirective): void {
+    onSubmit(): void {
         this.submitted = true;
-        if (this.loginForm.valid) {
-            this.showSubmit = true;
-            this.authService.login(this.loginForm.value).subscribe(
-                () => {
+        this.serverError = null;
+        this.serverErrorDescription = null;
+        this.serverErrorVariant = 'error';
+        this.serverErrorAction = null;
+
+        if (this.loginForm.invalid) {
+            return;
+        }
+
+        this.isSubmitting = true;
+        this.authService.login(this.loginForm.value)
+            .pipe(finalize(() => { this.isSubmitting = false; }))
+            .subscribe({
+                next: () => {
                     if (this.authService.isProfessionalBothRoles()) {
                         // user will select ambito in selector
                     } else if (this.authService.isProfessionalPublicRole() || this.authService.isPharmacistsPublicRole()) {
@@ -83,30 +81,32 @@ export class LoginComponent implements OnInit {
                         this.ambitoSrevice.setAmbito('privado');
                     }
                     this.router.navigate(['/dashboard']);
-                    this.showSubmit = false;
                 },
-                err => {
-                    loginNgForm.resetForm();
-                    loginForm.reset();
-                    this.error = getHttpErrorMessage(err);
-                    this.showSubmit = false;
-                });
-        }
-    }
+                error: err => {
+                    const normalized = normalizeHttpError(err);
+                    const presentation = resolveErrorPresentation(normalized);
+                    const isPasswordExpired = normalized.code === 'AUTH_PASSWORD_EXPIRED'
+                        || /vencid/i.test(normalized.message);
 
-    openDialog(): void {
-        const dialogRef = this.dialog.open(DialogComponent, { width: '800px' });
-        dialogRef.afterClosed().pipe(take(1)).subscribe();
-    }
+                    this.serverError = presentation.title;
+                    this.serverErrorDescription = isPasswordExpired
+                        ? 'Presioná el botón Restablecer para generar una nueva contraseña.'
+                        : presentation.description;
+                    this.serverErrorVariant = isPasswordExpired ? 'warning' : presentation.variant;
+                    this.serverErrorAction = isPasswordExpired
+                        ? { label: 'Restablecer', route: '/auth/forgot-password' }
+                        : presentation.action;
 
-    showInformation(): void {
-        this.openDialog();
+                    this.password.reset();
+                    this.loginForm.markAsUntouched();
+                    this.submitted = false;
+                }
+            });
     }
 
     get identifier(): AbstractControl { return this.loginForm.get('identifier'); }
     get password(): AbstractControl { return this.loginForm.get('password'); }
 
-    forgot() { this.router.navigate(['/auth/forgot-password']); }
     newUser() { this.router.navigate(['/auth/new-user']); }
     newUserPharmacist() { this.router.navigate(['/auth/new-user-pharmacist']); }
 

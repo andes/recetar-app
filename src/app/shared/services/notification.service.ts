@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
-import { getHttpErrorMessage, getValidationDetails } from '@shared/utils/http-error.util';
+import { normalizeHttpError } from '@shared/utils/http-error.util';
+import { resolveErrorPresentation } from '@shared/utils/error-presentation.util';
 import { buildFieldErrors } from '@shared/utils/validation-messages.util';
 import { NotificationSnackbarComponent } from '@shared/ui/notification-snackbar.component';
 
@@ -28,11 +29,15 @@ export class NotificationService {
     }
 
     httpError(err: HttpErrorResponse | unknown): void {
-        const message = getHttpErrorMessage(err);
-        const details = getValidationDetails(err);
-        const fieldErrors = buildFieldErrors(details);
-        const description = Object.values(fieldErrors).join(' · ');
-        this.error(message, description || undefined);
+        const normalized = normalizeHttpError(err);
+        const presentation = resolveErrorPresentation(normalized);
+        const fieldErrors = buildFieldErrors(normalized.details);
+        const fieldDescription = Object.values(fieldErrors).join(' · ');
+        const description = [presentation.description, fieldDescription]
+            .filter((value): value is string => !!value)
+            .join(' · ');
+
+        this.error(presentation.title, description || undefined);
     }
 
     private show(

@@ -1,13 +1,19 @@
-<mat-toolbar *ngIf="isLoggedIn$ | async" class="header-toolbar">
+<mat-card *ngIf="isLoggedIn$ | async">
   <div class="header-container">
     <div class="header-left-section">
-      <div class="menu-area">
+      <div class="menu-area sidebar-menu-area">
         <button matButton="tonal" class="btn-icon menu-button" (click)="menuClick.emit()"
           [matTooltip]="sidebarToggleTooltip">
           <ui-icon [icon]="sidebarToggleIcon" size="md" [transparent]="true"></ui-icon>
         </button>
       </div>
 
+      <a class="brand" [routerLink]="['/dashboard']" aria-label="RecetAR - Inicio">
+        <img [src]="isDark ? 'assets/logo-light.svg' : 'assets/logo.svg'" alt="RecetAR" class="brand-logo">
+      </a>
+    </div>
+
+    <div class="header-right-section">
       <div class="menu-area">
         <button matButton="tonal" class="btn-icon menu-button" (click)="toggleTheme()"
           [matTooltip]="isDark ? 'Modo claro' : 'Modo oscuro'">
@@ -20,9 +26,7 @@
           <ui-icon icon="help_outline" size="md" [transparent]="true"></ui-icon>
         </button>
       </div>
-    </div>
 
-    <div class="header-right-section">
       <div class="menu-area">
         <button matButton="tonal" class="btn-icon menu-button" matTooltip="Notificaciones">
           <ui-icon icon="notifications_none" size="md" [transparent]="true"></ui-icon>
@@ -68,4 +72,4 @@
       </div>
     </div>
   </div>
-</mat-toolbar>
+</mat-card>

@@ -3,8 +3,8 @@
 
 <div class="sidebar-backdrop" *ngIf="showSidebar && sidebarOpen" (click)="sidebarOpen = false"></div>
 
-<app-sidebar *ngIf="showSidebar" [items]="sidebarItems" [collapsed]="sidebarCollapsed" [overlayOpen]="sidebarOpen"
-    (toggled)="sidebarCollapsed = !sidebarCollapsed">
+<app-sidebar *ngIf="showSidebar" [items]="sidebarItems" [collapsed]="sidebarCollapsed" [mobile]="isMobile" [overlayOpen]="sidebarOpen"
+    (toggled)="toggleSidebar()">
 </app-sidebar>
 
 <div class="canvas-body" [class.has-sidebar]="showSidebar" [class.sidebar-collapsed]="sidebarCollapsed" [class.flush]="flush">
@@ -32,6 +32,6 @@
             </ng-container>
         </div>
     </main>
-</div>
 
-<app-footer *ngIf="showFooter"></app-footer>
+    <app-footer *ngIf="showFooter"></app-footer>
+</div>

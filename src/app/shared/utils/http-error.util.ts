@@ -7,7 +7,9 @@ export interface ValidationDetail {
 
 export interface NormalizedHttpError {
     status: number;
+    code: string | null;
     message: string;
+    description: string | null;
     details: ValidationDetail[];
     raw: unknown;
 }
@@ -87,17 +89,29 @@ function readDetails(record: Record<string, unknown> | null): ValidationDetail[]
         .filter((detail): detail is ValidationDetail => detail !== null);
 }
 
+function readErrorCode(record: Record<string, unknown> | null): string | null {
+    return readString(record, 'code')
+        ?? readString(readRecord(record, 'error'), 'code');
+}
+
+function readErrorDescription(record: Record<string, unknown> | null): string | null {
+    return readString(record, 'description')
+        ?? readString(readRecord(record, 'error'), 'description');
+}
+
 export function normalizeHttpError(err: HttpErrorResponse | unknown): NormalizedHttpError {
     if (!(err instanceof HttpErrorResponse)) {
         const errRecord = asRecord(err);
         const status = readNumber(errRecord, 'status') || 0;
         const message = typeof err === 'string'
             ? err
-            : (readString(errRecord, 'message') || 'Server Error');
+            : (readErrorMessage(errRecord) || 'Server Error');
 
         return {
             status,
+            code: readErrorCode(errRecord),
             message,
+            description: readErrorDescription(errRecord),
             details: readDetails(errRecord),
             raw: err
         };
@@ -129,7 +143,9 @@ export function normalizeHttpError(err: HttpErrorResponse | unknown): Normalized
 
     return {
         status: err.status,
+        code: readErrorCode(errorDataRecord),
         message: errorMessage,
+        description: readErrorDescription(errorDataRecord),
         details,
         raw: err.error
     };
@@ -138,6 +154,14 @@ export function normalizeHttpError(err: HttpErrorResponse | unknown): Normalized
 export function getHttpErrorMessage(err: HttpErrorResponse | unknown, fallback = 'Server Error'): string {
     const normalizedError = normalizeHttpError(err);
     return normalizedError.message || fallback;
+}
+
+export function getHttpErrorCode(err: HttpErrorResponse | unknown): string | null {
+    return normalizeHttpError(err).code;
+}
+
+export function getHttpErrorDescription(err: HttpErrorResponse | unknown): string | null {
+    return normalizeHttpError(err).description;
 }
 
 export function getValidationDetails(err: HttpErrorResponse | unknown): ValidationDetail[] {

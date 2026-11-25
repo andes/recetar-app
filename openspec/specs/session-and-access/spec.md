@@ -6,7 +6,7 @@
 ## Requirements
 
 ### Requirement: Inicio de sesion
-El frontend SHALL autenticar al usuario por identificador y contrasena. Ante exito SHALL guardar el JWT y el refresh token, resolver el rol desde el JWT y navegar a `/dashboard`. Ante error SHALL mostrar el mensaje de la API y limpiar el formulario.
+El frontend SHALL autenticar al usuario por identificador y contrasena. Ante exito SHALL guardar el JWT y el refresh token, resolver el rol desde el JWT y navegar a `/dashboard`. Ante error SHALL mostrar el mensaje y la descripcion/instruccion de la API, conservar el identificador y limpiar la contrasena. Si el codigo del error es `AUTH_PASSWORD_EXPIRED`, SHALL mostrarlo como advertencia con una accion para restablecer la contrasena.
 
 #### Scenario: Login exitoso
 - **WHEN** el usuario ingresa un identificador y una contrasena validos
@@ -14,7 +14,11 @@ El frontend SHALL autenticar al usuario por identificador y contrasena. Ante exi
 
 #### Scenario: Login con credenciales invalidas
 - **WHEN** la API rechaza las credenciales
-- **THEN** el frontend muestra el mensaje de error y limpia el formulario
+- **THEN** el frontend muestra el mensaje y la descripcion del error, conserva el identificador y limpia la contrasena
+
+#### Scenario: Login con contrasena vencida
+- **WHEN** la API responde `AUTH_PASSWORD_EXPIRED`
+- **THEN** el frontend muestra una advertencia con la instruccion y una accion para restablecer la contrasena
 
 ### Requirement: Restauracion de sesion al iniciar
 El frontend SHALL validar la sesion existente al arrancar. Si hay JWT y refresh token en el almacenamiento local, SHALL consultar la sesion contra la API. Si la validacion falla, SHALL limpiar la sesion y navegar a `/auth/login`.

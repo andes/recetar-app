@@ -1,19 +1,19 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, AbstractControl, FormGroupDirective, Validators, ValidationErrors, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { AuthService } from '@auth/services/auth.service';
-import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Location } from '@angular/common';
-import { ThemePalette } from '@angular/material/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Subject, timer } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AuthService } from '@auth/services/auth.service';
+import { NotificationService } from '@shared/services/notification.service';
 import { FormFieldComponent } from '@shared/components/form-field/form-field.component';
-import { UiCardComponent } from '@shared/ui/card.component';
 import { UiAlertComponent } from '@shared/ui/alert.component';
+import { UiCardComponent } from '@shared/ui/card.component';
+import { normalizeHttpError } from '@shared/utils/http-error.util';
+import { resolveErrorPresentation } from '@shared/utils/error-presentation.util';
 
 @Component({
     selector: 'app-recovery-password',
@@ -22,7 +22,6 @@ import { UiAlertComponent } from '@shared/ui/alert.component';
     standalone: true,
     imports: [
         ReactiveFormsModule,
-        FormsModule,
         RouterModule,
         MatIconModule,
         MatButtonModule,
@@ -35,21 +34,21 @@ import { UiAlertComponent } from '@shared/ui/alert.component';
 export class RecoveryComponent implements OnInit, OnDestroy {
 
     recoveryForm: FormGroup;
-    hideOldPassword = true;
     hideNewPassword = true;
-    error: string;
+    hideConfirmPassword = true;
+    error: string | null = null;
+    errorDescription: string | null = null;
+    submitted = false;
     showSubmit = false;
-    readonly spinnerColor: ThemePalette = 'primary';
-    readonly spinnerDiameter: number = 30;
-    private token;
+    private token: string | null = null;
     private destroy$ = new Subject<void>();
 
     constructor(
         private fBuild: FormBuilder,
         private authService: AuthService,
         private router: Router,
-        private _snackBar: MatSnackBar,
-        private _location: Location,
+        private notification: NotificationService,
+        private location: Location,
         private activateRouter: ActivatedRoute
     ) { }
 
@@ -57,7 +56,7 @@ export class RecoveryComponent implements OnInit, OnDestroy {
         this.initrecoveryForm();
     }
 
-    initrecoveryForm() {
+    initrecoveryForm(): void {
         this.token = this.activateRouter.snapshot.paramMap.get('token');
         this.recoveryForm = this.fBuild.group({
             newPassword: ['', [
@@ -72,27 +71,44 @@ export class RecoveryComponent implements OnInit, OnDestroy {
             { validators: this.checkPasswords });
     }
 
-    onSubmitEvent(recoveryForm: FormGroup, recoveryNgForm: FormGroupDirective): void {
-        if (this.recoveryForm.valid) {
-            this.showSubmit = true;
-            this.authService.recoverPassword({ newPassword: this.newPassword.value, authenticationToken: this.token }).subscribe(
-                res => {
-                    // menssage
-                    this.showSubmit = false;
-                    timer(3000)
-                        .pipe(takeUntil(this.destroy$))
-                        .subscribe(() => {
-                            this.router.navigate(['/auth/login']);
-                        });
-                    this.openSnackBar(res, 'Cerrar');
-                },
-                err => {
-                    recoveryNgForm.resetForm();
-                    recoveryForm.reset();
-                    this.error = getHttpErrorMessage(err);
-                    this.showSubmit = false;
-                });
+    onSubmit(): void {
+        this.submitted = true;
+        this.error = null;
+        this.errorDescription = null;
+
+        if (this.recoveryForm.invalid) {
+            return;
         }
+
+        const token = this.token;
+        if (!token) {
+            this.error = 'El enlace de recuperación no es válido';
+            this.errorDescription = 'Solicitá un nuevo enlace para restablecer tu contraseña.';
+            return;
+        }
+
+        this.showSubmit = true;
+        this.authService.recoverPassword({
+            newPassword: this.newPassword.value,
+            authenticationToken: token
+        }).subscribe({
+            next: res => {
+                this.showSubmit = false;
+                timer(3000)
+                    .pipe(takeUntil(this.destroy$))
+                    .subscribe(() => {
+                        this.router.navigate(['/auth/login']);
+                    });
+                this.notification.success(res || 'Contraseña actualizada correctamente');
+            },
+            error: err => {
+                const normalized = normalizeHttpError(err);
+                const presentation = resolveErrorPresentation(normalized);
+                this.error = presentation.title;
+                this.errorDescription = presentation.description;
+                this.showSubmit = false;
+            }
+        });
     }
 
     checkPasswords(group: FormGroup) {
@@ -112,15 +128,8 @@ export class RecoveryComponent implements OnInit, OnDestroy {
         };
     }
 
-    // Show a notification
-    openSnackBar(message: string, action: string) {
-        this._snackBar.open(message, action, {
-            duration: 5000
-        });
-    }
-
     backClicked() {
-        this._location.back();
+        this.location.back();
     }
 
     get confirmPassword(): AbstractControl {

@@ -3,23 +3,20 @@
 :host
     position: fixed !important
     top: 0
+    bottom: 0
     left: 0
     width: var(--sidebar-width)
-    height: 100vh
-    z-index: 1000
-    background: var(--sidebar-bg)
+    z-index: 1001
     display: flex
     flex-direction: column
-    overflow: hidden
+    overflow: visible
     transform: translateX(-100%)
     transition: transform 0.2s ease, width 0.2s ease
 
     @media (min-width: $small-devices + 1px)
-        top: 8px
+        top: var(--header-area, 80px)
         bottom: 8px
         left: 8px
-        height: auto
-        border-radius: $radius-md
         transform: translateX(0)
 
 :host.sidebar-host-overlay-open
@@ -34,44 +31,44 @@
     margin: 0 12px
     border-radius: $radius-sm
     border: 1px solid transparent
-    color: var(--text-primary-light)
-    font-size: 0.9rem
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease
-    --mdc-list-list-item-label-text-color: var(--text-primary-light)
-    --mat-list-list-item-label-text-color: var(--text-primary-light)
-    --mdc-list-list-item-hover-label-text-color: var(--text-primary-light)
-    --mat-list-list-item-hover-label-text-color: var(--text-primary-light)
-    --mdc-list-list-item-focus-label-text-color: var(--text-primary-light)
-    --mat-list-list-item-focus-label-text-color: var(--text-primary-light)
 
     .mat-icon
-        color: var(--text-primary-light)
-        font-size: 20px
+        font-size: 20px        
+        font-weight: 500
         width: 20px
         height: 20px
         line-height: 20px
         flex-shrink: 0
 
-    &:focus, &:hover
+    span
+        color: #3a3a3a
+        font-size: 0.9rem
+        font-weight: 500
+
+    &:hover
         background: var(--sidebar-hover-bg)
-        color: var(--text-primary-light)
+
+        span
+            color: var(--secondary)
 
         .mat-icon
-            color: var(--text-primary-light)
+            color: var(--secondary)
 
     &.active-item
         background: var(--text-primary-light)
-        color: var(--text-primary)
+        color: var(--secondary)
         font-weight: 500;
-        --mdc-list-list-item-label-text-color: var(--text-primary)
-        --mat-list-list-item-label-text-color: var(--text-primary)
-        --mdc-list-list-item-hover-label-text-color: var(--text-primary)
-        --mat-list-list-item-hover-label-text-color: var(--text-primary)
-        --mdc-list-list-item-focus-label-text-color: var(--text-primary)
-        --mat-list-list-item-focus-label-text-color: var(--text-primary)
+
+        span
+            color: var(--secondary)
+
+        &:focus, &:hover
+            span
+                color: var(--secondary)
 
         .mat-icon
-            color: var(--text-primary)
+            color: var(--secondary)
 
 .sidebar
     width: 100%
@@ -80,13 +77,18 @@
     overflow-y: auto
     box-sizing: border-box
     border: none
-    border-radius: 0
+    border-radius: $radius-md
+    background: var(--sidebar-bg)
+    padding: 16px 0 24px
     transition: none
     display: flex
     flex-direction: column
 
+    @media (max-width: $small-devices)
+        border-radius: 0 12px 12px 0
+
     .mat-mdc-list-base
-        gap: 5px
+        gap: 10px
         display: flex
         flex-direction: column
 
@@ -105,37 +107,44 @@
         .mat-icon
             margin: 0 15px
 
-.sidebar-brand
+.edge-handle
+    position: absolute
+    right: -14px
+    bottom: 18px
+    width: 28px
+    height: 28px
     display: flex
     align-items: center
-    height: var(--header-height)
-    min-height: var(--header-height)
-    padding: 0 var(--space-5)
-    border-bottom: 1px solid var(--sidebar-brand-border)
-    flex-shrink: 0
-    box-sizing: border-box
+    justify-content: center
+    padding: 0
+    border: none
+    border-radius: 50%
+    background: var(--bg-body)
+    color: var(--text-primary)
+    cursor: pointer
+    z-index: 2
+    transition: color .15s, border-color .15s, background .15s
 
-    .sidebar-logo
-        max-width: 100px
-        width: auto
-        height: 20px
-        display: block
+    &:hover
+        color: var(--secondary)
+        border-color: var(--secondary)
 
-        @media (min-width: $small-devices + 1px)
-            height: 22px
+    &:focus-visible
+        outline: 2px solid var(--secondary)
+        outline-offset: 2px
 
-    &.collapsed
-        justify-content: center
-        padding: 0
-
-        .sidebar-logo
-            width: 32px
-            height: 32px
-            object-fit: cover
-            object-position: left center
+    .mat-icon
+        font-size: 18px
+        width: 18px
+        height: 18px
+        line-height: 18px
 
 .visually-hidden
     display: none
+
+@media (max-width: $small-devices)
+    .edge-handle
+        display: none
 
 @media (min-width: $small-devices + 1px)
     :host

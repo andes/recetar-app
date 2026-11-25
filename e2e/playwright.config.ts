@@ -30,12 +30,24 @@ function loadEnvFile(filePath: string): void {
 loadEnvFile(path.resolve(process.cwd(), '.env.e2e'));
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:4200';
-const apiURL = process.env.E2E_API_URL || 'http://localhost:4000/api';
+const apiURL = (process.env.E2E_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
 const startApp = process.env.E2E_START_APP === '1';
+
+const webServers = startApp
+    ? [{
+        command: 'npx ng serve --port 4200',
+        url: baseURL,
+        reuseExistingServer: true,
+        timeout: 180_000,
+        stdout: 'pipe' as const,
+        stderr: 'pipe' as const,
+    }]
+    : [];
 
 export default defineConfig({
     testDir: './specs',
     outputDir: './test-results',
+    globalTeardown: path.resolve(__dirname, 'global-teardown.ts'),
     timeout: 90_000,
     expect: {
         timeout: 15_000
@@ -86,16 +98,5 @@ export default defineConfig({
         apiURL,
         baseURL
     },
-    webServer: startApp
-        ? [
-              {
-                  command: 'npx ng serve --port 4200',
-                  url: baseURL,
-                  reuseExistingServer: true,
-                  timeout: 180_000,
-                  stdout: 'pipe',
-                  stderr: 'pipe'
-              }
-          ]
-        : undefined
+    webServer: webServers.length ? webServers : undefined
 });

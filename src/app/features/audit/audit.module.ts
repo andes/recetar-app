@@ -9,6 +9,7 @@ import { UiToggleComponent } from '@shared/ui/toggle.component';
 import { UiRoleSelectComponent } from '@shared/ui/role-select.component';
 import { UiAlertComponent } from '@shared/ui/alert.component';
 import { UiListItemComponent } from '@shared/ui/list-item.component';
+import { UiMedAvatarComponent } from '@shared/ui/med-avatar.component';
 import { UiEntityComponent } from '@shared/ui/entity.component';
 import { UiBadgeChipComponent } from '@shared/ui/badge-chip.component';
 import { UiDetailPanelComponent } from '@shared/ui/detail-panel.component';
@@ -52,6 +53,7 @@ import { FormatTimePipe } from './pipes/format-time.pipe';
         UiRoleSelectComponent,
         UiAlertComponent,
         UiListItemComponent,
+        UiMedAvatarComponent,
         UiEntityComponent,
         UiBadgeChipComponent,
         UiDetailPanelComponent,

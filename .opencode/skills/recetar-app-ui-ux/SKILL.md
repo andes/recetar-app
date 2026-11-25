@@ -459,7 +459,7 @@ La tipografía está gestionada por Angular Material. No se deben definir propie
 | Fuente | Uso |
 |---|---|
 | **Inter** | Tipografía principal. Configurada como `font-family` global por Material. |
-| **JetBrains Mono** | Tipografía de datos (códigos, CUIL, matrículas). Se aplica con `font-family: var(--font-mono)` solo donde sea necesario. |
+| **JetBrains Mono** | Tipografía de datos (códigos, CUIL, matrículas). Se aplica con la clase global `.mono`, que reduce ~5% el tamaño desde `text-sm` hacia arriba (`text-sm`, `text-base`, `text-value`, `text-subtitle`, etc.). `text-xs`, `text-caption` y `text-label` conservan su tamaño asignado. No definir `font-size` para mono en componentes. |
 
 ### 4.2 Jerarquía semántica
 
@@ -828,26 +828,53 @@ columns: ColumnDef[] = [
 ### `ui-list-item`
 
 Contenedor canónico de ítem de listado. Encapsula el `ui-card`, el borde
-seleccionable, el layout content/side y el apilado de acciones (columna en desktop,
-fila en mobile). Slots `[itemContent]` y `[itemActions]`; output `(select)`.
+seleccionable, el layout icono/content/side y el apilado de acciones (columna en
+desktop, fila en mobile). Slots `[itemIcon]`, `[itemContent]` y `[itemActions]`;
+inputs `hasIcon`, `hasActions`, `iconActions`, `compactActions` y `bordered`; output `(select)`.
 
 ```html
-<ui-list-item [selected]="selected" (select)="onSelect()">
-  <div itemContent> … contenido del ítem … </div>
-  <div itemActions> … botones full-width … </div>
+<ui-list-item
+  [selected]="selected"
+  [hasIcon]="true"
+  [hasActions]="hasActions"
+  [iconActions]="true"
+  (select)="onSelect()">
+  <ui-med-avatar itemIcon [icon]="icon" />
+
+  <div itemContent>
+    <div class="chip-row"> … badges … </div>
+    <span class="text-subtitle truncate"> … título … </span>
+    <div class="chip-row text-xs mono text-secondary"> … meta sin iconos … </div>
+  </div>
+
+  <div itemActions>
+    <button matIconButton matTooltip="Imprimir" aria-label="Imprimir">…</button>
+  </div>
 </ui-list-item>
 ```
 
 Reglas:
 - **No** redefinir `:host`, `*-content`, `*-side`, `*-actions` ni media queries en el
   componente del ítem: los aporta `ui-list-item`.
-- Acciones: botones de texto full-width (`matButton` tonal/outlined/filled) con
-  `class="block"`, apilados. **No** usar `mat-icon-button` sueltos para las acciones.
+- **Columna 1:** `[itemIcon]` con `ui-patient-avatar`, `ui-med-avatar` o `ui-icon`.
+  Icono cuadrado de 36 px, radio `--radius-md`, fondo `--primary-100` e ícono
+  `--text-primary`. Se centra verticalmente.
+- **Columna 2:** tres filas en este orden:
+  1. badges (`class="chip-row"`, máximo 3),
+  2. nombre (`text-subtitle`; `.truncate`; para medicamentos largos, clamp local a 2 líneas),
+  3. meta (`class="chip-row text-xs mono text-secondary"`, sin iconos).
+- **Excepción Pacientes:** el badge de estado va inline con el nombre en una `.name-row`;
+  la obra social queda en la fila de badges.
+- Acciones: dos variantes.
+  - Texto (default): botones full-width (`matButton` tonal/outlined/filled) con
+    `class="block"`, apilados.
+  - Iconos: `matIconButton` con `matTooltip` y `aria-label`, en fila. Usar
+    `[iconActions]="true"` para angostar la columna y alinear los iconos.
+    **No** usar iconos de acción sin tooltip.
+  - Con `[hasActions]="false"` se oculta la columna completa.
 - Chips de estado: `<ui-badge-chip [status]="...">` o `[variant]`.
-- Fila identidad: `<ui-entity icon="person" [container]="false">` con `[entityName]`
-  (`text-subtitle`) y `[entityMeta]`.
-- Fila de badges: `class="chip-row"`.
-- Íconos: `mat-icon.sm` / `.xs` + `text-secondary` (sin tamaños inline).
+- `ui-entity` queda para paneles de detalle y contextos que no usan la grilla de
+  listado; no se usa dentro de `ui-list-item`.
 
 ### `ui-entity`
 
@@ -873,21 +900,24 @@ El slot `[entityIcon]` permite reemplazar el ícono por contenido custom (por ej
 
 Avatar de paciente con ícono y fondo por sexo/género. Contenedor de 36px, radio `--radius-md`.
 
-| Input | Tipo | Descripción |
-|---|---|---|
-| `sex` | `string` | Sexo del paciente (`Femenino`, `Masculino`, `Otro`). |
-| `genero` | `string` | Género autopercibido. |
+| Input | Tipo | Default | Descripción |
+|---|---|---|---|
+| `sex` | `string` | — | Sexo del paciente (`Femenino`, `Masculino`, `Otro`). |
+| `genero` | `string` | — | Género autopercibido. |
+| `variant` | `'colored' \| 'neutral'` | `'colored'` | `neutral` usa fondo `--primary-100` e ícono `--text-primary`; se usa en la primera columna de los ítems de listado. |
 
-Reglas: femenino → `female` + `--highlight-2-bg`; masculino → `male` + `--highlight-5-bg`;
-otros → `transgender` + `--highlight-1-bg`. Se considera “otros” cuando el sexo es Otro (o
-vacío/desconocido) o cuando el género no coincide con el derivado del sexo (`mujer` para
-Femenino, `varon` para Masculino); así los pacientes con el género completado
-automáticamente por ANDES conservan su ícono de sexo.
+Reglas: en `colored`, femenino → `female` + `--highlight-2-bg`; masculino → `male` +
+`--highlight-5-bg`; otros → `transgender` + `--highlight-3-bg`. Se considera “otros” cuando
+el sexo es Otro (o vacío/desconocido) o cuando el género no coincide con el derivado del
+sexo (`mujer` para Femenino, `varon` para Masculino); así los pacientes con el género
+completado automáticamente por ANDES conservan su ícono de sexo. En `neutral` el ícono
+sigue representando sexo/género, pero el contenedor usa el fondo neutro global.
 
 ### `ui-med-avatar`
 
 Avatar cuadrado (36px, radio `--radius-md`, fondo `--primary-100`) con ícono Material.
-Se usa para medicamentos y para los ítems del historial de documentos (draft/historial).
+Se usa para medicamentos, ítems del historial de documentos (draft/historial) y el icono
+de rol en los ítems de auditoría de usuarios.
 
 | Input | Tipo | Default | Descripción |
 |---|---|---|---|
@@ -995,9 +1025,19 @@ aplicar la clase explícita del design system.
 | **Confirmación / éxito** (Aceptar de un diálogo de operación exitosa) | `class="mat-success"` | `matButton="filled"` |
 | **Neutral** (Cancelar, Continuar) | — | sin clase de estado (usar `outlined`/`tonal`/`filled` base) |
 
+Para acciones icon-only, usar `matIconButton` con `matTooltip` y `aria-label`.
+Variantes globales: `.mat-primary` (fondo `--secondary`, ícono blanco), `.mat-warn`
+(`--warning-text` + `--warning-bg` en hover) y `.mat-error` (`--error-text` +
+`--error-bg` en hover). No usar `color=` ni estilos locales.
+
 ```html
 <!-- Destructivo inline -->
 <button matButton="outlined" class="mat-error">Eliminar</button>
+
+<!-- Destructivo icon-only -->
+<button matIconButton class="mat-error" matTooltip="Eliminar" aria-label="Eliminar">
+  <mat-icon>delete</mat-icon>
+</button>
 
 <!-- Destructivo: CTA principal de un diálogo de confirmación -->
 <button matButton="filled" class="mat-error">Confirmar</button>

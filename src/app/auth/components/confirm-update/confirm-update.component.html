@@ -11,10 +11,13 @@
                 <mat-icon *ngIf="!isSuccess && !isLoading" class="mat-error">error</mat-icon>
 
                 <p>{{ message }}</p>
+                @if (errorDescription) {
+                    <p class="text-sm">{{ errorDescription }}</p>
+                }
             </div>
 
             <div class="form-actions">
-                <button matButton="raised" color="primary" [routerLink]="['/auth/login']">Volver al Login</button>
+                <button matButton="filled" [routerLink]="['/auth/login']">Volver al Login</button>
             </div>
         </mat-card-content>
     </mat-card>

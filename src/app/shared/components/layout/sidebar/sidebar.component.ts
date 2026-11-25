@@ -27,17 +27,20 @@ export interface SidebarItem {
 export class SidebarComponent {
     @Input() items: SidebarItem[] = [];
     @Input() collapsed = false;
+    @Input() mobile = false;
     @Input() overlayOpen = false;
     @Output() toggled = new EventEmitter<void>();
 
-    readonly logoPath = 'assets/logo-light.svg';
+    get collapsedForView(): boolean {
+        return this.collapsed && !this.mobile;
+    }
 
     @HostBinding('class.sidebar-host-overlay-open') get isOverlayOpen() {
         return this.overlayOpen;
     }
 
     @HostBinding('class.sidebar-host-collapsed') get isCollapsed() {
-        return this.collapsed;
+        return this.collapsedForView;
     }
 
     toggle(): void {

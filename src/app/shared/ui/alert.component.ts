@@ -1,17 +1,24 @@
 import { Component, Input, booleanAttribute } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
     standalone: true,
     selector: 'ui-alert',
-    imports: [CommonModule, MatIconModule],
+    imports: [CommonModule, RouterLink, MatIconModule],
     template: `
         <div class="alert" [class]="variant" [class.fullwidth]="fullwidth" [class.transparent]="transparent"
              [class.align-center]="textAlign === 'center'" [class.align-right]="textAlign === 'right'">
             <mat-icon class="alert-icon">{{ icon || defaultIcon }}</mat-icon>
-            <div class="alert-body"><ng-content /></div>
-            <a *ngIf="action && !hasActionsSlot" class="alert-action" [href]="actionUrl || '#'">{{ action }}</a>
+            <div class="alert-body">
+                <ng-content />
+                <span *ngIf="description" class="alert-description">{{ description }}</span>
+            </div>
+            <a *ngIf="action && !hasActionsSlot && actionRouterLink" class="alert-action"
+               [routerLink]="actionRouterLink">{{ action }}</a>
+            <a *ngIf="action && !hasActionsSlot && !actionRouterLink" class="alert-action"
+               [href]="actionUrl || '#'">{{ action }}</a>
             <div *ngIf="hasActionsSlot" class="alert-actions">
                 <ng-content select="[alertActions]"></ng-content>
             </div>
@@ -45,6 +52,13 @@ import { MatIconModule } from '@angular/material/icon';
         .alert-body {
             flex: 1;
             min-width: 0;
+        }
+        .alert-description {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            line-height: 1.45;
+            opacity: 0.92;
         }
         .alert.align-center {
             justify-content: center;
@@ -202,6 +216,8 @@ export class UiAlertComponent {
     @Input({ transform: booleanAttribute }) transparent = false;
     @Input() action: string | undefined;
     @Input() actionUrl: string | undefined;
+    @Input() actionRouterLink: string | undefined;
+    @Input() description: string | undefined;
     @Input() hasActionsSlot = false;
     @Input() textAlign: 'left' | 'center' | 'right' = 'left';
 

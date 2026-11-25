@@ -97,7 +97,7 @@
   --chip-warning-bg: #{$chip-warning-bg}
   --chip-error-bg: #{$chip-error-bg}
   --chip-info-bg: #{$chip-info-bg}
-  --chip-secondary-bg: #{$secondary-200}
+  --chip-secondary-bg: #{$secondary-100}
   --chip-primary-bg: #{$primary-200}
 
   // Chip (badge) text
@@ -541,6 +541,30 @@ strong
   &:hover
     background: var(--icon-btn-hover)
 
+.mat-mdc-icon-button.mat-error
+  --mat-icon-button-icon-color: var(--error-text)
+  color: var(--error-text)
+
+  &:hover
+    background: var(--error-bg)
+    border-color: var(--error-fill)
+
+.mat-mdc-icon-button.mat-primary
+  --mat-icon-button-icon-color: #fff
+  color: #fff
+  background: var(--secondary)
+
+  &:hover
+    background: var(--secondary-600)
+
+.mat-mdc-icon-button.mat-warn
+  --mat-icon-button-icon-color: var(--warning-text)
+  color: var(--warning-text)
+
+  &:hover
+    background: var(--warning-bg)
+    border-color: var(--warning-fill)
+
 // Block button
 .mat-mdc-button-base.block
   width: 100%
@@ -568,6 +592,7 @@ strong
     display: flex
     align-items: center
     gap: var(--space-1)
+    font-weight: 500
 
   &.success
     background-color: var(--chip-success-bg)
@@ -852,8 +877,8 @@ body
 
 .mono
   font-family: var(--font-mono)
+  font-size: 0.95em
   line-height: normal
-  font-size: inherit
 
 .form-field
   flex: 1
@@ -1041,6 +1066,29 @@ body.mat-typography
     font-size: 0.75rem
     line-height: 1.4
     color: var(--text-secondary)
+
+  // La tipografía mono queda un poco más chica desde text-sm hacia arriba.
+  // text-xs, text-caption y text-label conservan su tamaño asignado.
+  .text-sm.mono
+    font-size: 0.78rem
+
+  .text-base.mono
+    font-size: 0.84rem
+
+  .text-value.mono
+    font-size: 0.78rem
+
+  .text-subtitle.mono
+    font-size: 0.90rem
+
+  .text-lg.mono
+    font-size: 1.14rem
+
+  .text-xl.mono
+    font-size: 1.42rem
+
+  .text-2xl.mono
+    font-size: 1.66rem
 
   .text-lg
     font-size: 1.2rem

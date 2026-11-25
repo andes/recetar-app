@@ -1,6 +1,6 @@
 <app-canvas [showHeader]="false" [showSidebar]="false" [showFooter]="false" [noCard]="true" [flush]="true">
     <div class="split-layout">
-        <div class="form-panel">
+        <div class="form-panel on-card">
             <div class="form-wrapper wide">
                 <div class="logo-area">
                     <h1>RecetAR</h1>
@@ -15,7 +15,8 @@
                 <form [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="off" novalidate>
 
                     @if (serverError) {
-                        <ui-alert variant="error" [fullwidth]="true">{{ serverError }}</ui-alert>
+                        <ui-alert variant="error" [fullwidth]="true"
+                            [description]="serverErrorDescription">{{ serverError }}</ui-alert>
                     }
                     @if (cuilSource === 'sin-cuit') {
                         <ui-alert variant="warning" [fullwidth]="true">

@@ -12,6 +12,7 @@ import { takeUntil, skip } from 'rxjs/operators';
 import { PatientsService } from '@services/patients.service';
 import { Patient } from '@interfaces/patients';
 import { NotificationService } from '@shared/services/notification.service';
+import { getHttpErrorCode } from '@shared/utils/http-error.util';
 import { FormFieldComponent } from '@shared/components/form-field/form-field.component';
 import { UiToggleComponent, ToggleOption } from '@shared/ui/toggle.component';
 import { UiBadgeChipComponent } from '@shared/ui/badge-chip.component';
@@ -274,14 +275,14 @@ export class EditPatientComponent implements OnInit, OnDestroy {
             },
             error: (err) => {
                 this.isSubmit = false;
-                if (err?.error?.error?.code === 'PATIENT_DUPLICATED') {
+                if (getHttpErrorCode(err) === 'PATIENT_DUPLICATED') {
                     const dniControl = this.editForm.get('dni');
                     if (dniControl) {
                         dniControl.markAsTouched();
                         dniControl.setErrors({ duplicateDni: true });
                     }
                 }
-                this.notification.error('No fue posible actualizar el paciente');
+                this.notification.httpError(err);
             }
         });
     }
@@ -345,11 +346,11 @@ export class EditPatientComponent implements OnInit, OnDestroy {
             },
             error: (err) => {
                 this.isValidating = false;
-                if (err?.error?.error?.code === 'VALIDATION_NOT_FOUND') {
+                if (getHttpErrorCode(err) === 'PATIENT_VALIDATION_NOT_FOUND') {
                     this.validationStatus = 'temporal';
                     this.notification.warning('Persona no encontrada');
                 } else {
-                    this.notification.error('No fue posible validar');
+                    this.notification.httpError(err);
                 }
             }
         });

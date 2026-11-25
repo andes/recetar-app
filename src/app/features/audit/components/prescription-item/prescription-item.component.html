@@ -2,44 +2,54 @@
     *ngIf="prescription"
     class="prescription-item"
     [selected]="selected"
+    [hasIcon]="true"
+    [hasActions]="canPrint"
+    [iconActions]="true"
     (select)="onSelect()">
+
+    <ui-med-avatar itemIcon icon="medication"></ui-med-avatar>
 
     <div itemContent>
         <div class="chip-row">
             <ui-badge-chip [status]="prescription.status"></ui-badge-chip>
-            <span class="pi-meta text-sm text-secondary">
-                <mat-icon class="xs">event</mat-icon>Receta: {{ prescription.date | date: "dd/MM/yyyy" }}
-            </span>
-            <span class="pi-meta text-sm text-secondary" *ngIf="dispensedAt">
-                <mat-icon class="xs">event_available</mat-icon>Dispensada: {{ dispensedAt | date: "dd/MM/yyyy" }}
-            </span>
-            <span class="pi-meta text-sm text-secondary">
-                <mat-icon class="xs">medication</mat-icon>{{ suppliesCount }}
-                {{ suppliesCount === 1 ? "producto" : "productos" }}
-            </span>
+
+            <ui-badge-chip *ngIf="medicineType" [variant]="medicineTypeVariant">
+                {{ medicineType | titlecase }}
+            </ui-badge-chip>
+
+            <ui-badge-chip *ngIf="suppliesCount > 0" [variant]="suppliesVariant">
+                {{ suppliesLabel }}
+            </ui-badge-chip>
         </div>
 
-        <ui-entity icon="person" [container]="false">
-            <span entityName class="text-subtitle truncate">{{ patientName | titlecase }}</span>
-            <small entityMeta class="text-xs text-secondary" *ngIf="prescription.patient?.dni">
-                DNI {{ prescription.patient.dni }}
-            </small>
-        </ui-entity>
-
-        <div class="pi-detail" *ngIf="firstSupplyName">
-            <mat-icon class="sm text-secondary">medication</mat-icon>
-            <span class="text-value truncate">{{ firstSupplyName | titlecase }}</span>
+        <div class="text-subtitle title-two-lines" [title]="title | titlecase">
+            {{ title | titlecase }}
         </div>
 
-        <div class="pi-detail" *ngIf="prescription.professional?.businessName">
-            <mat-icon class="sm text-secondary">stethoscope</mat-icon>
-            <small class="text-value truncate">{{ prescription.professional.businessName | titlecase }}</small>
+        <div class="chip-row text-xs mono text-secondary" *ngIf="metaItems.length">
+            <ng-container *ngFor="let item of metaItems; let i = index; trackBy: trackByMeta">
+                <span *ngIf="i > 0">·</span>
+
+                <span *ngIf="!item.date" class="truncate" [title]="item.value">
+                    {{ item.titlecase ? (item.value | titlecase) : item.value }}
+                </span>
+
+                <span *ngIf="item.date">
+                    <ng-container *ngIf="item.value">{{ item.value }} </ng-container>{{ item.date | date: "dd/MM/yyyy" }}
+                </span>
+            </ng-container>
         </div>
     </div>
 
-    <div itemActions>
-        <button *ngIf="canPrint" matButton="outlined" class="block" (click)="onPrint()">
-            <mat-icon>print</mat-icon> Imprimir
+    <div itemActions *ngIf="canPrint">
+        <button
+            type="button"
+            matIconButton
+            matTooltip="Imprimir"
+            matTooltipPosition="above"
+            aria-label="Imprimir"
+            (click)="onPrint()">
+            <mat-icon>print</mat-icon>
         </button>
     </div>
 </ui-list-item>

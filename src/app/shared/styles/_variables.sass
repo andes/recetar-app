@@ -123,21 +123,20 @@ $highlight-5-bg-dark: #314242
 // ========================================
 // Neutral surfaces & text
 // ========================================
-$bg-body: #f6f6f6
-$bg-gradient: linear-gradient(180deg, #f5f3f9, #dde2f1 100%)
+$bg-body: #f1f1f3
+$bg-gradient: linear-gradient(to right, $secondary, #03a9f4)
 $bg-card: #FFFFFF
 $bg-over-body: #ebe9ec
 $bg-raised: #FFFFFF
-$bg-header: #ebe9ec
-// Sidebar de navegación: fondo fijo (mismo en light y dark)
-$sidebar-bg: linear-gradient(180deg,rgba(50, 52, 84, 1) 0%, rgba(55, 49, 115, 1) 100%)
-$sidebar-hover-bg: rgba(255, 255, 255, 0.12)
+$bg-header: #e2dee5
+$sidebar-bg: #e2dee5
+$sidebar-hover-bg: #eaeaee
 $sidebar-brand-border: rgba(255, 255, 255, 0.15)
 $text-primary: #212026
 $text-primary-light: #ffffff
 $text-secondary: #7f7d95
 $text-disabled: #7f7d95
-$border-color: #e9e7ef
+$border-color: #d8d5e3
 $border-strong: #cbd5e1
 $hover-bg: #eef2ff
 $footer-bg: #e8e7f1
@@ -151,13 +150,13 @@ $error-fill: #ff2f76
 $error-text: #C0392B
 $error-text-dark: #FCA5A5
 $warning-bg: #fff7d7
-$warning-text: #B45309
+$warning-text: #b45309
 $warning-text-dark: #FCD34D
 $warning-fill: #f59e0b
 $success-bg: #dbf4e5
 $success-text: #1A7A4A
 $info-bg: #E8F3FA
-$info-text: #0b6bd4
+$info-text: #4f8de1
 
 // ========================================
 // Gold accent (matrículas)
@@ -181,25 +180,13 @@ $chip-info-bg-dark: #1E3A52
 $chip-secondary-bg-dark: #1e1e4a
 $chip-primary-bg-dark: #2C3340
 
-// ========================================
-// Chip (badge) text — color de cada tipo
-// acercado al negro de primary
-// ========================================
-@function chip-text-color($base)
-  $mixed: color.mix($primary, $base, 40%)
-  @return rgb(
-    math.round(color.channel($mixed, 'red', $space: rgb)),
-    math.round(color.channel($mixed, 'green', $space: rgb)),
-    math.round(color.channel($mixed, 'blue', $space: rgb))
-  )
-
 $chip-neutral-text: $text-primary
 $chip-primary-text: $primary
-$chip-success-text: chip-text-color($success-text)
-$chip-warning-text: chip-text-color($warning-fill)
-$chip-error-text: chip-text-color($error-fill)
-$chip-info-text: chip-text-color($info-text)
-$chip-secondary-text: chip-text-color($secondary)
+$chip-success-text: $success-text
+$chip-warning-text: $warning-text
+$chip-error-text: $error-text
+$chip-info-text: $info-text
+$chip-secondary-text: $secondary
 
 $chip-neutral-text-dark: #E5E7EB
 $chip-primary-text-dark: #E5E7EB

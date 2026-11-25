@@ -77,7 +77,7 @@ export class AuthService {
         }
     }
 
-    login(user: { username: string; password: string }): Observable<boolean | HttpErrorResponse> {
+    login(user: { identifier: string; password: string }): Observable<boolean | HttpErrorResponse> {
         return this.http.post<Tokens>(`${this.apiEndPoint}/auth/login`, user).pipe(
             tap(tokens => this.doLoginUser(tokens)),
             mapTo(true)

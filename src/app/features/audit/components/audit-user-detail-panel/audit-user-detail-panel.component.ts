@@ -5,6 +5,7 @@ import { User } from '@interfaces/users';
 import { Role, RolesService } from '@services/roles.service';
 import { NotificationService } from '@shared/services/notification.service';
 import { ToggleOption } from '@shared/ui/toggle.component';
+import { formatTaxId } from '@shared/utils/tax-id.util';
 
 export interface AuditUserSavePayload {
     _id: string;
@@ -81,6 +82,10 @@ export class AuditUserDetailPanelComponent implements OnChanges, OnDestroy {
 
     get statusValue(): string {
         return this.form?.get('isActive')?.value ? 'active' : 'inactive';
+    }
+
+    get cuilLabel(): string {
+        return formatTaxId(this.user?.cuil);
     }
 
     onRolesChange(roles: Role[]): void {

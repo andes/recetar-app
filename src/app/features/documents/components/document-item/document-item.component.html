@@ -2,53 +2,95 @@
     *ngIf="document"
     class="document-item"
     [selected]="selected"
+    [hasIcon]="true"
+    [hasActions]="hasActions"
+    [iconActions]="true"
     (select)="onSelect()">
+
+    <ui-med-avatar itemIcon [icon]="icon"></ui-med-avatar>
 
     <div itemContent>
         <div class="chip-row">
-            <div class="rx-head" *ngIf="date">
-                <mat-icon class="sm text-secondary">event</mat-icon>
-                <strong class="text-sm">{{ date | date: "d MMM yyyy" }}</strong>
-            </div>
-            <ui-badge-chip *ngIf="treatmentLabel" variant="info">{{ treatmentLabel }}</ui-badge-chip>
             <ui-badge-chip [variant]="statusVariant">{{ statusLabel }}</ui-badge-chip>
+
+            <ui-badge-chip *ngIf="type === 'receta' && medicineType" [variant]="medicineTypeVariant">
+                {{ medicineType | titlecase }}
+            </ui-badge-chip>
+
+            <ui-badge-chip *ngIf="type === 'receta' && treatmentLabel" variant="secondary">
+                {{ treatmentLabel }}
+            </ui-badge-chip>
+
+            <ui-badge-chip *ngIf="type === 'practicas'" variant="neutral">
+                Práctica
+            </ui-badge-chip>
+
+            <ui-badge-chip *ngIf="type === 'insumos' && insumoTypeLabel" [variant]="insumoTypeVariant">
+                {{ insumoTypeLabel }}
+            </ui-badge-chip>
+
+            <ui-badge-chip *ngIf="type === 'insumos' && requiresSpecification" [variant]="requiresSpecificationVariant">
+                Requiere especificación
+            </ui-badge-chip>
         </div>
 
-        <div class="di-row-two">
-            <ui-entity *ngIf="hasPatient" icon="person" [container]="false">
-                <span entityName class="text-subtitle truncate">{{ patientFullName | titlecase }}</span>
-                <small entityMeta class="text-xs text-secondary" *ngIf="patientDni">DNI {{ patientDni }}</small>
-            </ui-entity>
+        <div
+            class="text-subtitle"
+            [class.truncate]="type !== 'receta'"
+            [class.title-two-lines]="type === 'receta'"
+            [title]="title | titlecase">
+            {{ title | titlecase }}
+        </div>
 
-            <div class="rx-head">
-                <mat-icon class="sm text-secondary">{{ icon }}</mat-icon>
-                <div class="rx-title">
-                    <h3 class="text-subtitle truncate">{{ title | titlecase }}</h3>
-                    <div class="rx-subline" *ngIf="medicineType || medicationDetail || subtitle">
-                        <strong *ngIf="medicineType" class="med-type {{ medicineType }}">
-                            {{ medicineType | titlecase }}
-                        </strong>
-                        <small class="text-xs text-secondary truncate" *ngIf="medicationDetail">
-                            {{ medicationDetail | capitalize }}
-                        </small>
-                        <small class="text-xs text-secondary truncate" *ngIf="!medicationDetail && subtitle">
-                            {{ subtitle | titlecase }}
-                        </small>
-                    </div>
-                </div>
-            </div>
+        <div class="chip-row text-xs mono text-secondary" *ngIf="metaItems.length">
+            <ng-container *ngFor="let item of metaItems; let i = index; trackBy: trackByMeta">
+                <span *ngIf="i > 0">·</span>
+
+                <span *ngIf="!item.date" class="truncate" [title]="item.value">
+                    {{ item.titlecase ? (item.value | titlecase) : item.value }}
+                </span>
+
+                <span *ngIf="item.date">
+                    <ng-container *ngIf="item.value">{{ item.value }} </ng-container>{{ item.date | date: "d MMM yyyy" }}
+                </span>
+            </ng-container>
         </div>
     </div>
 
-    <div itemActions>
-        <button matButton="tonal" class="block" *ngIf="canPrint" (click)="onPrint()">
-            <mat-icon>print</mat-icon> Imprimir
+    <div itemActions *ngIf="hasActions">
+        <button
+            type="button"
+            matIconButton
+            matTooltip="Imprimir"
+            matTooltipPosition="above"
+            aria-label="Imprimir"
+            *ngIf="canPrint"
+            (click)="onPrint()">
+            <mat-icon>print</mat-icon>
         </button>
-        <button matButton="outlined" class="mat-error block" *ngIf="canAnulate" (click)="onAnulate()">
-            <mat-icon>block</mat-icon> Anular
+
+        <button
+            type="button"
+            matIconButton
+            class="mat-error"
+            matTooltip="Anular"
+            matTooltipPosition="above"
+            aria-label="Anular"
+            *ngIf="canAnulate"
+            (click)="onAnulate()">
+            <mat-icon>block</mat-icon>
         </button>
-        <button matButton="outlined" class="mat-error block" *ngIf="canRemove" (click)="onRemove()">
-            <mat-icon>delete</mat-icon> Eliminar
+
+        <button
+            type="button"
+            matIconButton
+            class="mat-error"
+            matTooltip="Eliminar"
+            matTooltipPosition="above"
+            aria-label="Eliminar"
+            *ngIf="canRemove"
+            (click)="onRemove()">
+            <mat-icon>delete</mat-icon>
         </button>
     </div>
 </ui-list-item>

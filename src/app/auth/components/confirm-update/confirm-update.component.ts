@@ -1,8 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UserService } from '@services/users.service';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { getHttpErrorMessage, normalizeHttpError } from '@shared/utils/http-error.util';
+import { resolveErrorPresentation } from '@shared/utils/error-presentation.util';
+import { NotificationService } from '@shared/services/notification.service';
 import { Subject, timer } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
@@ -22,13 +23,13 @@ import { MatButtonModule } from '@angular/material/button';
         MatCardModule,
         MatProgressSpinnerModule,
         MatIconModule,
-        MatButtonModule,
-        MatSnackBarModule
+        MatButtonModule
     ]
 })
 export class ConfirmUpdateComponent implements OnInit, OnDestroy {
     isLoading = true;
     message = 'Verificando token...';
+    errorDescription: string | null = null;
     isSuccess = false;
     private destroy$ = new Subject<void>();
 
@@ -36,7 +37,7 @@ export class ConfirmUpdateComponent implements OnInit, OnDestroy {
         private route: ActivatedRoute,
         private router: Router,
         private userService: UserService,
-        private snackBar: MatSnackBar
+        private notification: NotificationService
     ) { }
 
     ngOnInit(): void {
@@ -55,7 +56,7 @@ export class ConfirmUpdateComponent implements OnInit, OnDestroy {
                 this.isLoading = false;
                 this.isSuccess = true;
                 this.message = 'Actualización confirmada exitosamente';
-                this.snackBar.open('Datos actualizados correctamente', 'Cerrar', { duration: 5000 });
+                this.notification.success('Datos actualizados correctamente');
                 timer(3000)
                     .pipe(takeUntil(this.destroy$))
                     .subscribe(() => {
@@ -65,7 +66,10 @@ export class ConfirmUpdateComponent implements OnInit, OnDestroy {
             error: (err) => {
                 this.isLoading = false;
                 this.isSuccess = false;
-                this.message = getHttpErrorMessage(err, 'Error al confirmar la actualización');
+                const normalized = normalizeHttpError(err);
+                const presentation = resolveErrorPresentation(normalized);
+                this.message = presentation.title || getHttpErrorMessage(err, 'Error al confirmar la actualización');
+                this.errorDescription = presentation.description;
             }
         });
     }

@@ -3,25 +3,45 @@ import { CommonModule } from '@angular/common';
 import { PrescriptionItemResult, FrequentMedication } from '@shared/models/medication.types';
 import { VademecumEntry } from '@interfaces/vademecum';
 import { CapitalizePipe } from '../pipes/capitalize.pipe';
+import { UiBadgeChipComponent } from './badge-chip.component';
 import { UiMedAvatarComponent } from './med-avatar.component';
 
 @Component({
     standalone: true,
     selector: 'app-medication-item',
-    imports: [CommonModule, CapitalizePipe, UiMedAvatarComponent],
+    imports: [CommonModule, CapitalizePipe, UiBadgeChipComponent, UiMedAvatarComponent],
     host: {
         '[class.variant-search]': 'variant === \'search\'',
     },
     template: `
-        <ui-med-avatar />
-        <div class="med-info">
-            <div class="med-name">{{ medName | titlecase }}</div>
-            <div class="med-detail">
-                <small>{{ medDetail | capitalize }}</small>
-                <span *ngIf="medPrice != null">
-                    <small> | </small><small class="mono">{{ medPriceLabel }}</small>
-                </span>
-            </div>
+        <ui-med-avatar *ngIf="variant !== 'search'" />
+        <div class="med-info" [class.search-info]="variant === 'search'">
+            <ng-container *ngIf="variant === 'search'; else frequentInfo">
+                <div class="chip-row">
+                    <ui-badge-chip variant="info">{{ kindLabel }}</ui-badge-chip>
+                    <ui-badge-chip *ngIf="medPrice != null" variant="neutral">
+                        {{ medPriceLabel }}
+                    </ui-badge-chip>
+                </div>
+
+                <div class="med-search-name text-subtitle" [title]="medName">
+                    {{ medName | titlecase }}
+                </div>
+
+                <div class="med-detail text-xs mono text-secondary">
+                    {{ medSearchDetail | capitalize }}
+                </div>
+            </ng-container>
+
+            <ng-template #frequentInfo>
+                <div class="med-name">{{ medName | titlecase }}</div>
+                <div class="med-detail">
+                    <small>{{ medDetail | capitalize }}</small>
+                    <span *ngIf="medPrice != null">
+                        <small> | </small><small class="mono">{{ medPriceLabel }}</small>
+                    </span>
+                </div>
+            </ng-template>
         </div>
     `,
     styles: [`
@@ -33,9 +53,21 @@ import { UiMedAvatarComponent } from './med-avatar.component';
             min-width: 0;
         }
 
+        :host(.variant-search) {
+            display: block;
+            width: 100%;
+        }
+
         .med-info {
             flex: 1;
             min-width: 0;
+        }
+
+        .med-info.search-info {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+            width: 100%;
         }
 
         .med-name {
@@ -44,6 +76,14 @@ import { UiMedAvatarComponent } from './med-avatar.component';
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
+        }
+
+        .med-search-name {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            white-space: normal;
         }
 
         .med-detail {
@@ -78,6 +118,18 @@ export class MedicationItemComponent {
                 .filter(Boolean).join(' | ');
         }
         return this.medication.presentation;
+    }
+
+    get medSearchDetail(): string {
+        return this.medDetail.replace(/ \| /g, ' · ');
+    }
+
+    get kindLabel(): string {
+        if ('concept' in this.medication) { return 'Genérico'; }
+        if ('kind' in this.medication) {
+            return this.medication.kind === 'generic' ? 'Genérico' : 'Comercial';
+        }
+        return 'Comercial';
     }
 
     private drugLabel(e: VademecumEntry): string {

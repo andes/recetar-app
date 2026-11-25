@@ -69,7 +69,7 @@ test.describe('Documentos públicos', () => {
         await expect(page.getByText('Fecha de Inicio:')).toBeVisible();
         await expect(page.getByText('Cantidad de días:')).toBeVisible();
         await expect(page.getByText('Descripción')).toBeVisible();
-        await expect(page.getByText('Profesional')).toBeVisible();
+        await expect(page.getByText('Profesional', { exact: true })).toBeVisible();
     });
 
     test('muestra un certificado expirado @PUB-003', async ({ page, api }) => {
@@ -128,21 +128,18 @@ test.describe('Documentos públicos', () => {
         await expect(page.getByRole('heading', { name: 'Observaciones', exact: true })).toHaveCount(0);
     });
 
-    // Bloqueado por bug de producto: los templates de error de ambos componentes
-    // públicos usan `matButton="raised"`, apariencia no soportada por Angular Material M3.
-    // El render del error rompe la página y no permite asertar el mensaje.
-    test.fixme('muestra error con identificador inválido @PUB-002', async ({ page }) => {
+    test('muestra error con identificador inválido @PUB-002', async ({ page }) => {
         await page.goto('/certificate/id-invalido');
         await expect(page.getByText('ID de certificado inválido')).toBeVisible();
     });
 
-    test.fixme('muestra error con documento inexistente @PUB-002', async ({ page }) => {
+    test('muestra error con documento inexistente @PUB-002', async ({ page }) => {
         const missingId = encryptCertificatePublicId('000000000000000000000000');
         await page.goto(`/certificate/${missingId}`);
         await expect(page.getByText('Certificado no encontrado o inválido')).toBeVisible();
     });
 
-    test.fixme('muestra error cuando falla la consulta pública @PUB-003', async ({ page, api }) => {
+    test('muestra error cuando falla la consulta pública @PUB-003', async ({ page, api }) => {
         const certificate = await api.createDisposableCertificate();
         await page.route('**/api/certificates/**', async (route) => {
             await route.fulfill({
@@ -156,7 +153,7 @@ test.describe('Documentos públicos', () => {
         await expect(page.getByText('Certificado no encontrado o inválido')).toBeVisible();
     });
 
-    test.fixme('muestra error cuando falla la consulta de la práctica @PUB-004', async ({ page, api }) => {
+    test('muestra error cuando falla la consulta de la práctica @PUB-004', async ({ page, api }) => {
         const practice = await api.createDisposablePractice();
         await page.route('**/api/practices/**', async (route) => {
             await route.fulfill({
@@ -170,9 +167,7 @@ test.describe('Documentos públicos', () => {
         await expect(page.getByText('Práctica no encontrada o inválida')).toBeVisible();
     });
 
-    // Gap de producto: el componente público de práctica no renderiza la etiqueta
-    // de estado (activo/completado/cancelado), aunque el modelo la expone.
-    test.fixme('muestra el estado de la práctica @PUB-004', async ({ page, api }) => {
+    test('muestra el estado de la práctica @PUB-004', async ({ page, api }) => {
         const practice = await api.createDisposablePractice({ status: 'completed' });
         await page.goto(`/practice/${encodeURIComponent(encryptPracticePublicId(String(practice._id)))}`);
         await expect(page.getByText('Completado')).toBeVisible();

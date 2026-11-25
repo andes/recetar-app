@@ -13,23 +13,15 @@
         left: 8px
         right: 16px
 
-        &:host-context(.has-sidebar)
-            left: calc(16px + var(--sidebar-width) + var(--header-gap))
-
-.header-toolbar
-    background: var(--bg-card)
-    color: var(--text-primary)
+mat-card.mat-mdc-card
     height: 52px
-    min-height: 52px
-    padding: 0 !important
-    margin: 0
-    width: 100%
     box-sizing: border-box
-    border: none
+    border: 1px solid var(--border-color)
+    border-radius: 0
+    overflow: visible
 
     @media (min-width: $small-devices + 1px)
         height: 60px
-        min-height: 60px
         border-radius: $radius-md
 
 .header-container
@@ -44,11 +36,14 @@
     align-items: center
     gap: var(--space-1)
     padding: 0
-    padding-left: var(--space-5)
+    padding-left: var(--space-3)
     height: 100%
     box-sizing: border-box
     width: auto
     border-right: none
+
+    @media (min-width: $small-devices + 1px)
+        padding-left: var(--space-5)
 
 .menu-area
     display: flex
@@ -59,6 +54,31 @@
 
 .menu-button
     background-color: transparent !important
+
+.brand
+    display: inline-flex
+    align-items: center
+    padding: var(--space-1)
+    margin-right: var(--space-1)
+    border-radius: var(--radius-sm)
+    text-decoration: none
+    flex-shrink: 0
+
+    &:focus-visible
+        outline: 2px solid var(--secondary)
+        outline-offset: 2px
+
+.brand-logo
+    display: block
+    width: auto
+    height: 16px
+
+    @media (min-width: $small-devices + 1px)
+        height: 16px
+
+@media (min-width: $small-devices + 1px)
+    .sidebar-menu-area
+        display: none
 
 .header-right-section
     display: flex
