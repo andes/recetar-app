@@ -12,7 +12,7 @@ import { formatDni, formatName, toPascalCase, getAge } from '@utils/patient-form
     selector: 'app-patient-item',
     imports: [CommonModule, MatIconModule, MatTooltipModule, UiPatientAvatarComponent],
     template: `
-        <ui-patient-avatar [sex]="patient.sex" [genero]="patientGenero" />
+        <ui-patient-avatar variant="neutral" [sex]="patient.sex" [genero]="patientGenero" />
         <div class="item-info">
             <div class="item-name">
                 {{ formatName(patient) }}
@@ -48,6 +48,7 @@ import { formatDni, formatName, toPascalCase, getAge } from '@utils/patient-form
         }
 
         .item-name {
+            display: flex;
             font-size: 14px;
             font-weight: 500;
             overflow: hidden;

@@ -12,6 +12,8 @@ import { takeUntil, skip } from 'rxjs/operators';
 import { PatientsService } from '@services/patients.service';
 import { Patient } from '@interfaces/patients';
 import { NotificationService } from '@shared/services/notification.service';
+import { getHttpErrorCode } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 import { FormFieldComponent } from '@shared/components/form-field/form-field.component';
 import { UiToggleComponent, ToggleOption } from '@shared/ui/toggle.component';
 import { UiBadgeChipComponent } from '@shared/ui/badge-chip.component';
@@ -69,12 +71,19 @@ export class EditPatientComponent implements OnInit, OnDestroy {
     @Input() mode: 'edit' | 'create' = 'edit';
     @Input() prefillDni?: string;
     @Input({ transform: booleanAttribute }) showFechaNac = true;
+    @Input({ transform: booleanAttribute }) showActions = true;
+    @Input({ transform: booleanAttribute }) showHeader = true;
+    @Input({ transform: booleanAttribute }) inlineErrors = false;
+    @Input() subtitle = '';
     @Output() saved = new EventEmitter<Patient>();
     @Output() cancelled = new EventEmitter<void>();
+    @Output() savingChange = new EventEmitter<boolean>();
+    @Output() saveErrorChange = new EventEmitter<string | null>();
 
     editForm: FormGroup;
     sexOptions: string[] = ['Femenino', 'Masculino', 'Otro'];
     isSubmit = false;
+    saveError: string | null = null;
     submitted = false;
     validationStatus: 'validado' | 'temporal' | '' = '';
     isValidating = false;
@@ -157,8 +166,12 @@ export class EditPatientComponent implements OnInit, OnDestroy {
         this.nameMode = mode === 'autopercibido' ? 'autopercibido' : 'real';
     }
 
+    get isDniModeLocked(): boolean {
+        return this.validationStatus === 'validado';
+    }
+
     onDniModeChange(mode: string): void {
-        if (this.validationStatus === 'validado') { return; }
+        if (this.isDniModeLocked) { return; }
         this.applyDniMode(mode === 'sin-dni' ? 'sin-dni' : 'con-dni');
     }
 
@@ -206,12 +219,13 @@ export class EditPatientComponent implements OnInit, OnDestroy {
 
     onSubmit(): void {
         this.submitted = true;
+        this.setSaveError(null);
         if (!this.editForm.valid) {
             this.editForm.markAllAsTouched();
             return;
         }
 
-        this.isSubmit = true;
+        this.setSubmitting(true);
 
         const formValue = this.editForm.getRawValue();
         const payload = toPatientPayload(formValue);
@@ -235,19 +249,19 @@ export class EditPatientComponent implements OnInit, OnDestroy {
                             if (result) {
                                 this.persistPatient(existing[0]._id, payload).subscribe({
                                     next: (updatedPatient) => {
-                                        this.isSubmit = false;
+                                        this.setSubmitting(false);
                                         const estado = updatedPatient.status || updatedPatient.estado || '';
                                         this.validationStatus = estado.toLowerCase() === 'validado' ? 'validado' : estado.toLowerCase() === 'temporal' ? 'temporal' : '';
                                         this.notification.success('Paciente actualizado correctamente');
                                         this.saved.emit(updatedPatient);
                                     },
                                     error: (err) => {
-                                        this.isSubmit = false;
+                                        this.setSubmitting(false);
                                         this.notification.error('No fue posible actualizar el paciente');
                                     }
                                 });
                             } else {
-                                this.isSubmit = false;
+                                this.setSubmitting(false);
                             }
                         });
                     } else {
@@ -262,28 +276,46 @@ export class EditPatientComponent implements OnInit, OnDestroy {
         }
 
         if (!this.patient?._id) {
-            this.isSubmit = false;
+            this.setSubmitting(false);
+            const message = 'No se puede editar este paciente porque no tiene identificador.';
+            this.setSaveError(message);
+            if (!this.inlineErrors) {
+                this.notification.error('No se puede editar este paciente');
+            }
             return;
         }
 
         this.persistPatient(this.patient._id, payload).subscribe({
             next: (updatedPatient) => {
-                this.isSubmit = false;
+                this.setSubmitting(false);
                 this.notification.success('Paciente guardado correctamente');
                 this.saved.emit(updatedPatient);
             },
             error: (err) => {
-                this.isSubmit = false;
-                if (err?.error?.error?.code === 'PATIENT_DUPLICATED') {
+                this.setSubmitting(false);
+                if (getHttpErrorCode(err) === 'PATIENT_DUPLICATED') {
                     const dniControl = this.editForm.get('dni');
                     if (dniControl) {
                         dniControl.markAsTouched();
                         dniControl.setErrors({ duplicateDni: true });
                     }
                 }
-                this.notification.error('No fue posible actualizar el paciente');
+                this.setSaveError(getUserFacingErrorMessage(err, 'No fue posible actualizar el paciente'));
+                if (!this.inlineErrors) {
+                    this.notification.httpError(err);
+                }
             }
         });
+    }
+
+    private setSubmitting(value: boolean): void {
+        this.isSubmit = value;
+        this.savingChange.emit(value);
+    }
+
+    private setSaveError(message: string | null): void {
+        this.saveError = message;
+        this.saveErrorChange.emit(message);
     }
 
     private persistPatient(id: string, payload: PatientPayload): Observable<Patient> {
@@ -295,14 +327,14 @@ export class EditPatientComponent implements OnInit, OnDestroy {
     private createPatient(payload: PatientPayload): void {
         this.patientsService.createPatient(payload).subscribe({
             next: (newPatient) => {
-                this.isSubmit = false;
+                this.setSubmitting(false);
                 const estado = newPatient.status || newPatient.estado || '';
                 this.validationStatus = estado.toLowerCase() === 'validado' ? 'validado' : estado.toLowerCase() === 'temporal' ? 'temporal' : '';
                 this.notification.success('Paciente guardado correctamente');
                 this.saved.emit(newPatient);
             },
             error: (err) => {
-                this.isSubmit = false;
+                this.setSubmitting(false);
                 if (err?.error?.error?.code === 'PATIENT_DUPLICATED') {
                     const dniControl = this.editForm.get('dni');
                     if (dniControl) {
@@ -345,11 +377,11 @@ export class EditPatientComponent implements OnInit, OnDestroy {
             },
             error: (err) => {
                 this.isValidating = false;
-                if (err?.error?.error?.code === 'VALIDATION_NOT_FOUND') {
+                if (getHttpErrorCode(err) === 'PATIENT_VALIDATION_NOT_FOUND') {
                     this.validationStatus = 'temporal';
                     this.notification.warning('Persona no encontrada');
                 } else {
-                    this.notification.error('No fue posible validar');
+                    this.notification.httpError(err);
                 }
             }
         });

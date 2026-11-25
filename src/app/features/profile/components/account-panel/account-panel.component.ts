@@ -9,7 +9,7 @@ import { finalize, takeUntil } from 'rxjs/operators';
 import { FormFieldComponent } from '@shared/components/form-field/form-field.component';
 import { UiAlertComponent } from '@shared/ui';
 import { NotificationService } from '@shared/services/notification.service';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 import { isValidCuitCuil, normalizeTaxId } from '@shared/utils/tax-id.util';
 import { cuilValidator } from '@utils/custome-validators/cuil.validator';
 import { User } from '@interfaces/users';
@@ -93,7 +93,7 @@ export class AccountPanelComponent implements OnInit, OnDestroy {
                     this.applyUser(user);
                 },
                 error: (error) => {
-                    const msg = getHttpErrorMessage(error, 'Error al cargar los datos del usuario');
+                    const msg = getUserFacingErrorMessage(error, 'Error al cargar los datos del usuario');
                     this.updateError = msg;
                     this.notification.error(msg);
                 }
@@ -144,7 +144,7 @@ export class AccountPanelComponent implements OnInit, OnDestroy {
                         this.saved.emit();
                     },
                     error: (error) => {
-                        const msg = getHttpErrorMessage(error, 'Error al actualizar el perfil');
+                        const msg = getUserFacingErrorMessage(error, 'Error al actualizar el perfil');
                         this.updateError = msg;
                         this.notification.error(msg);
                     }
@@ -173,7 +173,7 @@ export class AccountPanelComponent implements OnInit, OnDestroy {
                         this.saved.emit();
                     },
                     error: (error) => {
-                        const msg = getHttpErrorMessage(error, 'Error al actualizar el perfil');
+                        const msg = getUserFacingErrorMessage(error, 'Error al actualizar el perfil');
                         this.updateError = msg;
                         this.notification.error(msg);
                     }

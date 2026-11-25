@@ -31,7 +31,7 @@ export interface ToggleOption {
                 </span>
                 <span class="toggle-label-group">
                     <small class="toggle-title">{{ opt.label }}</small>
-                    <small class="toggle-count" *ngIf="opt.count !== undefined">{{ opt.count }} docs</small>
+                    <small class="toggle-count" *ngIf="opt.count !== undefined">{{ opt.count }} documentos</small>
                 </span>
             </button>
         </div>
@@ -164,28 +164,28 @@ export interface ToggleOption {
             line-height: 18px;
         }
         .toggle-btn.active .toggle-icon-box.color-primary {
-            background: var(--secondary);
-            color: white;
+            color: var(--secondary);
+            background-color: var(--primary-100);
         }
 
         .toggle-btn.active .toggle-icon-box.color-success {
-            background: var(--success-text);
-            color: white;
+            color: var(--success-text);
+            background-color: var(--primary-100);
         }
 
         .toggle-btn.active .toggle-icon-box.color-warning {
-            background: var(--warning-fill);
-            color: white;
+            color: var(--warning-fill);
+            background-color: var(--primary-100);
         }
 
         .toggle-btn.active .toggle-icon-box.color-info {
-            background: var(--info-text);
-            color: white;
+            color: var(--info-text);
+            background-color: var(--primary-100);
         }
 
         .toggle-btn.active .toggle-icon-box.color-receta {
-            background: var(--receta);
-            color: white;
+            color: var(--receta);
+            background-color: var(--primary-100);
         }
 
         .toggle-label-group {

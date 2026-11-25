@@ -1,18 +1,19 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, AbstractControl, FormGroupDirective, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { AuthService } from '@auth/services/auth.service';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Location } from '@angular/common';
-import { ThemePalette } from '@angular/material/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Subject, timer } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AuthService } from '@auth/services/auth.service';
+import { NotificationService } from '@shared/services/notification.service';
 import { FormFieldComponent } from '@shared/components/form-field/form-field.component';
+import { UiAlertComponent } from '@shared/ui/alert.component';
 import { UiCardComponent } from '@shared/ui/card.component';
+import { normalizeHttpError } from '@shared/utils/http-error.util';
+import { resolveErrorPresentation } from '@shared/utils/error-presentation.util';
 
 @Component({
     selector: 'app-reset-password',
@@ -21,13 +22,13 @@ import { UiCardComponent } from '@shared/ui/card.component';
     standalone: true,
     imports: [
         ReactiveFormsModule,
-        FormsModule,
         RouterModule,
         MatIconModule,
         MatButtonModule,
         MatProgressSpinnerModule,
         FormFieldComponent,
-        UiCardComponent
+        UiCardComponent,
+        UiAlertComponent
     ]
 })
 export class ResetPasswordComponent implements OnInit, OnDestroy {
@@ -35,19 +36,18 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
     resetForm: FormGroup;
     hideOldPassword = true;
     hideNewPassword = true;
-
+    error: string | null = null;
+    errorDescription: string | null = null;
+    submitted = false;
     showSubmit = false;
-    // readonly spinnerColor: ThemePalette = 'accent';
-    readonly spinnerColor: ThemePalette = 'primary';
-    readonly spinnerDiameter: number = 30;
     private destroy$ = new Subject<void>();
 
     constructor(
         private fBuild: FormBuilder,
         private authService: AuthService,
         private router: Router,
-        private _snackBar: MatSnackBar,
-        private _location: Location
+        private notification: NotificationService,
+        private location: Location
     ) { }
 
     ngOnInit(): void {
@@ -56,53 +56,49 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
 
     initResetForm() {
         this.resetForm = this.fBuild.group({
-            oldPassword: ['', [
-                Validators.required
-            ]],
-            newPassword: ['', [
-                Validators.required,
-                Validators.minLength(8)
-            ]]
+            oldPassword: ['', [Validators.required]],
+            newPassword: ['', [Validators.required, Validators.minLength(8)]]
         });
     }
 
-    onSubmitEvent(resetForm: FormGroup, resetNgForm: FormGroupDirective): void {
-        if (this.resetForm.valid) {
-            this.showSubmit = true;
-            this.authService.resetPassword(this.resetForm.value).subscribe(
-                res => {
-                    timer(3000)
-                        .pipe(takeUntil(this.destroy$))
-                        .subscribe(() => {
-                            if (this.authService.isPharmacistsRole()) {
-                                this.router.navigate(['/farmacias/recetas/dispensar']);
-                            } else if (this.authService.isProfessionalRole()) {
-                                this.router.navigate(['/profesionales/recetas/nueva']);
-                            }
-                        });
+    onSubmit(): void {
+        this.submitted = true;
+        this.error = null;
+        this.errorDescription = null;
 
-                    const message = res.message || res.mensaje || 'Contraseña cambiada exitosamente';
-                    this.openSnackBar(message, 'Cerrar');
-                },
-                err => {
-                    resetNgForm.resetForm();
-                    resetForm.reset();
-                    const errorMessage = getHttpErrorMessage(err, 'Error al cambiar contraseña');
-                    this.openSnackBar(errorMessage, 'Cerrar');
-                    this.showSubmit = false;
-                });
+        if (this.resetForm.invalid) {
+            return;
         }
-    }
 
-    // Show a notification
-    openSnackBar(message: string, action: string) {
-        this._snackBar.open(message, action, {
-            duration: 5000
+        this.showSubmit = true;
+        this.authService.resetPassword(this.resetForm.value).subscribe({
+            next: res => {
+                this.showSubmit = false;
+                timer(3000)
+                    .pipe(takeUntil(this.destroy$))
+                    .subscribe(() => {
+                        if (this.authService.isPharmacistsRole()) {
+                            this.router.navigate(['/farmacias/recetas/dispensar']);
+                        } else if (this.authService.isProfessionalRole()) {
+                            this.router.navigate(['/profesionales/recetas/nueva']);
+                        }
+                    });
+
+                const message = res.message || res.mensaje || 'Contraseña cambiada exitosamente';
+                this.notification.success(message);
+            },
+            error: err => {
+                const normalized = normalizeHttpError(err);
+                const presentation = resolveErrorPresentation(normalized);
+                this.error = presentation.title;
+                this.errorDescription = presentation.description;
+                this.showSubmit = false;
+            }
         });
     }
 
     backClicked() {
-        this._location.back();
+        this.location.back();
     }
 
     get oldPassword(): AbstractControl {

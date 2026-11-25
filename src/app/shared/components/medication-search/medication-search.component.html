@@ -22,11 +22,16 @@
             </div>
 
             <div class="search-results" *ngIf="showMedResults && filteredMedications?.length">
-                <div class="search-result" *ngFor="let med of filteredMedications; trackBy: trackByMed"
-                    (mousedown)="selectMedication(med)">
-                    <app-medication-item [medication]="med" variant="search" />
-                    <mat-icon class="result-chevron">chevron_right</mat-icon>
-                </div>
+                <ui-list-item *ngFor="let med of filteredMedications; trackBy: trackByMed"
+                    [bordered]="true" [hasActions]="false"
+                    (select)="selectMedication(med)" (mousedown)="$event.preventDefault()">
+                    <div itemContent>
+                        <div class="med-result-content">
+                            <app-medication-item [medication]="med" variant="search"></app-medication-item>
+                            <mat-icon class="med-result-chevron" aria-hidden="true">chevron_right</mat-icon>
+                        </div>
+                    </div>
+                </ui-list-item>
 
                 <mat-paginator *ngIf="totalResults > pageSize" [length]="totalResults" [pageSize]="pageSize"
                     [pageIndex]="currentPage" [pageSizeOptions]="[10, 20, 30]" (page)="onPageChange($event)"
@@ -42,8 +47,8 @@
             <ng-container *ngIf="showFrequentMedications">
                 <ui-section-divider *ngIf="frequentMedications.length > 0">Medicamentos frecuentes</ui-section-divider>
                 <div class="freq-med-grid" *ngIf="frequentMedications.length > 0">
-                    <ui-card *ngFor="let med of frequentMedications; trackBy: trackByFreqMed" [stretch]="true"
-                        [bordered]="true" (click)="selectFrequentMedication(med)">
+                    <ui-card *ngFor="let med of frequentMedications; trackBy: trackByFreqMed" class="selectable"
+                        [stretch]="true" [bordered]="true" (click)="selectFrequentMedication(med)">
                         <app-medication-item [medication]="med" />
                     </ui-card>
                 </div>
@@ -61,14 +66,23 @@
                 </div>
 
                 <div class="search-results" *ngIf="showMedResults && magistralResults?.length">
-                    <div class="search-result" *ngFor="let item of magistralResults; trackBy: trackByMagistral"
-                        (mousedown)="selectMagistral(item)">
-                        <div class="magistral-result">
-                            <span class="magistral-result-name">{{ item.name || item.nombre || item.insumo }}</span>
-                            <small class="magistral-result-type">Magistral</small>
+                    <ui-list-item *ngFor="let item of magistralResults; trackBy: trackByMagistral"
+                        [bordered]="true" [hasActions]="false"
+                        (select)="selectMagistral(item)" (mousedown)="$event.preventDefault()">
+                        <div itemContent>
+                            <div class="med-result-content">
+                                <div class="med-result-body">
+                                    <span class="med-result-name text-subtitle" [title]="magistralName(item)">
+                                        {{ magistralName(item) }}
+                                    </span>
+                                    <div class="magistral-search-meta text-xs mono text-secondary">
+                                        {{ magistralMeta(item) }}
+                                    </div>
+                                </div>
+                                <mat-icon class="med-result-chevron" aria-hidden="true">chevron_right</mat-icon>
+                            </div>
                         </div>
-                        <mat-icon class="result-chevron">chevron_right</mat-icon>
-                    </div>
+                    </ui-list-item>
                 </div>
 
                 <ng-container *ngIf="magistralNotFound">
@@ -105,12 +119,12 @@
 
         <div class="detail-toolbar">
             <div class="detail-header">
-                <app-medication-item *ngIf="pendingMedication" [medication]="pendingMedication!" variant="search" />
+                <app-medication-item *ngIf="pendingMedication" [medication]="pendingMedication!" variant="detail" />
                 <div class="magistral-result" *ngIf="pendingMagistral">
                     <span class="magistral-result-name">{{ displayName }}</span>
                     <small class="magistral-result-type">Magistral</small>
                 </div>
-                <button matButton="filled" class="btn-secondary" matTooltip="Cambiar medicamento"
+                <button matButton="filled" class="btn-primary" matTooltip="Cambiar medicamento"
                     (click)="cancelMedicationDetail()">
                     Cambiar
                 </button>

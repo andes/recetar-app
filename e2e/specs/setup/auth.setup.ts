@@ -21,7 +21,7 @@ interface LoginResponse {
 }
 
 function ambitoForRole(role: E2ERole): string | null {
-    if (role === 'professional' || role === 'pharmacist') {
+    if (role === 'professional' || role === 'pharmacist' || role === 'pin') {
         return defaultAmbito;
     }
     return null;

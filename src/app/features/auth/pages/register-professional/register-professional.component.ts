@@ -15,7 +15,8 @@ import { UiAlertComponent } from '@shared/ui';
 import { NgxTurnstileModule } from '@shared/ngx-turnstile/ngx-turnstile.module';
 import { NgxTurnstileFormsModule } from '@shared/ngx-turnstile/ngx-turnstile-forms.module';
 import { NotificationService } from '@shared/services/notification.service';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { normalizeHttpError } from '@shared/utils/http-error.util';
+import { resolveErrorPresentation } from '@shared/utils/error-presentation.util';
 import { cuilValidator } from '@utils/custome-validators/cuil.validator';
 import { toRegisterProfessionalPayload } from '@models/dto/register.dto';
 
@@ -60,6 +61,7 @@ export class RegisterProfessionalComponent implements OnInit, OnDestroy {
     isSearching = false;
     cuilSource: CuilSource = null;
     serverError: string | null = null;
+    serverErrorDescription: string | null = null;
     authorizedProfessions: AuthorizedProfession[] = [];
 
     private destroy$ = new Subject<void>();
@@ -121,6 +123,7 @@ export class RegisterProfessionalComponent implements OnInit, OnDestroy {
     onSubmit(): void {
         this.submitted = true;
         this.serverError = null;
+        this.serverErrorDescription = null;
         if (this.form.invalid) {
             return;
         }
@@ -136,8 +139,10 @@ export class RegisterProfessionalComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/auth/login']);
             },
             error: (error) => {
-                this.serverError = getHttpErrorMessage(error, 'No se pudo crear la cuenta');
-                this.notification.httpError(error);
+                const normalized = normalizeHttpError(error);
+                const presentation = resolveErrorPresentation(normalized);
+                this.serverError = presentation.title;
+                this.serverErrorDescription = presentation.description;
             },
         });
     }

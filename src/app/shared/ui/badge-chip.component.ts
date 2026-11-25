@@ -12,7 +12,7 @@ export type BadgeChipVariant = StatusVariant | 'secondary' | 'neutral' | 'primar
     imports: [CommonModule, MatChipsModule, MatIconModule],
     template: `
         <mat-chip disableRipple [class]="chipClass">
-            <span class="badge-dot" *ngIf="dot"></span>
+            <span class="badge-dot" *ngIf="showDot"></span>
             <mat-icon *ngIf="icon" class="xs">{{ icon }}</mat-icon>
             <ng-content>{{ status ? resolvedLabel : '' }}</ng-content>
         </mat-chip>
@@ -26,7 +26,7 @@ export type BadgeChipVariant = StatusVariant | 'secondary' | 'neutral' | 'primar
             width: 6px;
             height: 6px;
             border-radius: var(--radius-full);
-            background: currentColor;
+            background: var(--badge-dot-color, currentColor);
             flex-shrink: 0;
         }
     `]
@@ -37,6 +37,7 @@ export class UiBadgeChipComponent {
     @Input() size: 'sm' | 'md' = 'sm';
     @Input() icon: string | undefined;
     @Input({ transform: booleanAttribute }) dot = false;
+    @Input({ transform: booleanAttribute }) ghost = false;
 
     get resolvedVariant(): BadgeChipVariant {
         return this.status ? getStatusVariant(this.status) : this.variant;
@@ -46,6 +47,10 @@ export class UiBadgeChipComponent {
         return this.status ? getStatusLabel(this.status) : '';
     }
 
+    get showDot(): boolean {
+        return (this.dot || this.ghost) && !this.icon;
+    }
+
     get chipClass(): string {
         const parts = ['ui-badge-chip'];
         if (this.resolvedVariant !== 'neutral') {
@@ -53,6 +58,9 @@ export class UiBadgeChipComponent {
         }
         if (this.size === 'sm') {
             parts.push('sm');
+        }
+        if (this.ghost) {
+            parts.push('ghost');
         }
         return parts.join(' ');
     }

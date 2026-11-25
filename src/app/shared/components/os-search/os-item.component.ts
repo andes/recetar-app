@@ -34,7 +34,7 @@ import { MatIconModule } from '@angular/material/icon';
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--secondary);
+            background: var(--secondary-solid);
             color: #fff;
         }
 

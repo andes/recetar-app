@@ -13,6 +13,7 @@ import { AuthService } from '@auth/services/auth.service';
 import { PrescriptionsAdapter } from '@interfaces/prescriptions';
 import { AndesPrescriptionsAdapter } from '@interfaces/andesPrescriptions';
 import { isAndesPrescription } from './prescription-source.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 
 export type MixedPrescription = Prescriptions | AndesPrescriptions;
 
@@ -327,17 +328,6 @@ export class DispenseService implements OnDestroy {
     }
 
     private extractErrorMessage(error: unknown): string {
-        if (error && typeof error === 'object' && 'error' in error) {
-            const err = error as Record<string, unknown>;
-            const e = err.error;
-            if (e && typeof e === 'object') {
-                const inner = e as Record<string, unknown>;
-                return String(inner.mensaje || inner.message || 'Error desconocido');
-            }
-        }
-        if (error && typeof error === 'object' && 'message' in error) {
-            return String((error as Record<string, unknown>).message);
-        }
-        return 'Error desconocido';
+        return getUserFacingErrorMessage(error, 'Error desconocido');
     }
 }

@@ -18,21 +18,26 @@
     p
         margin: 0
 
+.supply-list
+    display: flex
+    flex-direction: column
+    min-width: 0
+
 .supply-row
     display: flex
     align-items: center
     justify-content: space-between
     gap: var(--space-3)
-    padding: var(--space-2) 0
+    padding: 10px 0
     border-bottom: 1px solid var(--border-color)
 
-    &:last-child
-        border-bottom: none
+    &:first-child
+        border-top: 1px solid var(--border-color)
 
 .supply-main
     display: flex
-    align-items: baseline
-    gap: var(--space-2)
+    flex-direction: column
+    gap: 2px
     min-width: 0
 
     strong
@@ -43,12 +48,11 @@
 
     small
         color: var(--text-secondary)
-        flex-shrink: 0
 
 .supply-qty
     flex-shrink: 0
 
-.p-fields
-    margin-top: var(--space-3)
-    padding-top: var(--space-3)
-    border-top: 1px solid var(--border-color)
+.detail-list
+    display: flex
+    flex-direction: column
+    min-width: 0

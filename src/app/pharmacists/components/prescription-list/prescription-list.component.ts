@@ -14,7 +14,7 @@ import { detailExpand, arrowDirection } from '@animations/animations.template';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { UnifiedPrinterComponent } from '@shared/components/unified-printer/unified-printer.component';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 
 type MixedPrescription = Prescriptions | AndesPrescriptions;
 type SelectedPatient = Prescriptions['patient'] | AndesPrescriptions['paciente'] | null;
@@ -303,7 +303,7 @@ export class PrescriptionListComponent implements OnInit, AfterContentInit, OnDe
                     }
                 },
                 error => {
-                    this.openDialog('error-dispensed', prescription, getHttpErrorMessage(error, 'Error al dispensar la prescripción'));
+                    this.openDialog('error-dispensed', prescription, getUserFacingErrorMessage(error, 'Error al dispensar la prescripción'));
                 }
             );
         } else if ('estadoActual' in prescription) {
@@ -316,7 +316,7 @@ export class PrescriptionListComponent implements OnInit, AfterContentInit, OnDe
                     }
                 },
                 error => {
-                    this.openDialog('error-dispensed', prescription, getHttpErrorMessage(error, 'Error al dispensar la prescripción'));
+                    this.openDialog('error-dispensed', prescription, getUserFacingErrorMessage(error, 'Error al dispensar la prescripción'));
                 }
             );
         }
@@ -332,7 +332,7 @@ export class PrescriptionListComponent implements OnInit, AfterContentInit, OnDe
                     }
                 },
                 error => {
-                    this.openDialog('error-cancel-dispensed', prescription, getHttpErrorMessage(error, 'Error al cancelar la dispensación'));
+                    this.openDialog('error-cancel-dispensed', prescription, getUserFacingErrorMessage(error, 'Error al cancelar la dispensación'));
                 }
             );
         } else if ('estadoActual' in prescription) {
@@ -344,7 +344,7 @@ export class PrescriptionListComponent implements OnInit, AfterContentInit, OnDe
                     }
                 },
                 error => {
-                    this.openDialog('error-cancel-dispensed', prescription, getHttpErrorMessage(error, 'Error al cancelar la dispensación'));
+                    this.openDialog('error-cancel-dispensed', prescription, getUserFacingErrorMessage(error, 'Error al cancelar la dispensación'));
                 }
             );
         }

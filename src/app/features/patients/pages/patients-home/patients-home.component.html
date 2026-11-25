@@ -8,8 +8,9 @@
         </button>
     </div>
 
-    <ui-drawer [open]="drawerOpen" title="Detalle del paciente" (closed)="closeDrawer()">
-        <app-patient-detail-panel *ngIf="selectedPatient" drawerContent [patient]="selectedPatient">
+    <ui-drawer [open]="drawerOpen" (closed)="closeDrawer()">
+        <app-patient-detail-panel *ngIf="selectedPatient" drawerContent [patient]="selectedPatient"
+            (close)="closeDrawer()">
         </app-patient-detail-panel>
 
         <div class="drawer-actions" drawerFooter *ngIf="selectedPatient">

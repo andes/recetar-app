@@ -1,10 +1,14 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Prescriptions } from '@interfaces/prescriptions';
 import AndesPrescriptions from '@interfaces/andesPrescriptions';
 import { Certificate } from '@interfaces/certificate';
 import { Practice } from '@interfaces/practices';
+import { formatTipoInsumo } from '@services/stock.service';
+import type { Insumo } from '@services/stock.service';
+import type { DetailKickerVariant } from '@shared/ui/detail-panel.component';
 import { getStatusVariant, getStatusLabel } from '@shared/utils/status.utils';
 import { needsPublicationWarning, PUBLICATION_WARNING } from '@shared/utils/publication.util';
+import { buildAndesMedicationDetail, buildLocalMedicationDetail } from '@shared/utils/medication-detail.util';
 import {
     getCertificateStatus,
     getCertificateStatusLabel,
@@ -21,6 +25,7 @@ import type { DocumentItemType, DocumentItemData } from '../document-item/docume
 export class DocumentDetailPanelComponent {
     @Input() type: DocumentItemType = 'receta';
     @Input() document: DocumentItemData | null = null;
+    @Output() close = new EventEmitter<void>();
 
     getStatusVariant = getStatusVariant;
     getStatusLabel = getStatusLabel;
@@ -47,12 +52,64 @@ export class DocumentDetailPanelComponent {
         return this.type === 'practicas' ? (this.document as Practice) : null;
     }
 
-    get headerTitle(): string {
+    get insumo(): Insumo | null {
+        return this.type === 'insumos' ? (this.document as Insumo) : null;
+    }
+
+    get kicker(): string {
         switch (this.type) {
-            case 'certificados': return 'Detalle de certificado';
-            case 'practicas': return 'Detalle de práctica';
-            case 'insumos': return 'Detalle de insumo';
-            default: return 'Detalle de receta';
+            case 'certificados': return 'Certificado';
+            case 'practicas': return 'Práctica';
+            case 'insumos': return 'Insumo';
+            default: return 'Receta';
+        }
+    }
+
+    get kickerVariant(): DetailKickerVariant {
+        switch (this.type) {
+            case 'certificados': return 'success';
+            case 'practicas': return 'warning';
+            case 'insumos': return 'info';
+            default: return 'default';
+        }
+    }
+
+    get headerTitle(): string {
+        return this.medicationName || this.kicker;
+    }
+
+    get insumoTypeLabel(): string {
+        const insumo = this.insumo;
+        return insumo ? formatTipoInsumo(insumo.tipo || insumo.type) : '';
+    }
+
+    get insumoSpecification(): string {
+        const insumo = this.insumo;
+        return insumo?.specification || insumo?.description || '';
+    }
+
+    get insumoCode(): string {
+        const insumo = this.insumo;
+        if (!insumo) { return ''; }
+        return insumo.codigo?.[0]?.valor || insumo.code?.[0]?.value || '';
+    }
+
+    get requiresSpecification(): boolean {
+        const insumo = this.insumo;
+        return !!(insumo?.requiereEspecificacion || insumo?.requiresSpecification);
+    }
+
+    get certificateValidityLabel(): string {
+        const days = this.certificate?.cantDias;
+        if (!days) { return ''; }
+        return `Vigencia ${days} ${days === 1 ? 'día' : 'días'}`;
+    }
+
+    get detailDateLabel(): string {
+        switch (this.type) {
+            case 'certificados': return 'Fecha de emisión';
+            case 'insumos': return 'Fecha de alta';
+            default: return 'Fecha';
         }
     }
 
@@ -71,24 +128,17 @@ export class DocumentDetailPanelComponent {
         if (this.local) { return this.local.supplies?.[0]?.supply?.name || ''; }
         if (this.certificate) { return this.certificate.certificate || ''; }
         if (this.practice) { return this.practice.practice || ''; }
+        if (this.insumo) {
+            return this.insumo.name || this.insumo.nombre || this.insumo.insumo || this.insumo.supply || '';
+        }
         return '';
     }
 
     get medicationDetail(): string {
-        const andes = this.andes;
-        if (andes) { return andes.medicamento?.concepto?.fsn || ''; }
-        const first = this.local?.supplies?.[0];
-        const supply = first?.supply as unknown as Record<string, unknown> | undefined;
-        if (!supply) { return ''; }
-        const parts: string[] = [];
-        const activePrinciple = (supply['activePrinciple'] as string) || (supply['droga_descrip'] as string) || '';
-        const firstPres = (supply['firstPresentation'] as string) || first?.quantityPresentation || '';
-        const power = (supply['power'] as string) || '';
-        const unity = (supply['unity'] as string) || '';
-        if (activePrinciple) { parts.push(String(activePrinciple)); }
-        if (firstPres) { parts.push(String(firstPres)); }
-        if (power) { parts.push(`${power}${unity || ''}`); }
-        return parts.join(' · ');
+        const localSupply = this.local?.supplies?.[0]?.supply;
+        if (localSupply) { return buildLocalMedicationDetail(localSupply); }
+        if (this.andes) { return buildAndesMedicationDetail(this.andes.medicamento); }
+        return '';
     }
 
     get medicineType(): 'duplicado' | 'triplicado' | null {
@@ -258,6 +308,7 @@ export class DocumentDetailPanelComponent {
         if (this.local) { return this.local.date ? new Date(this.local.date) : null; }
         if (this.certificate) { return this.certificate.createdAt ? new Date(this.certificate.createdAt) : null; }
         if (this.practice) { return this.practice.date ? new Date(this.practice.date) : null; }
+        if (this.insumo) { return this.insumo.createdAt ? new Date(this.insumo.createdAt) : null; }
         return null;
     }
 

@@ -11,6 +11,7 @@ export { UiCardComponent } from './card.component';
 export { UiEntityComponent } from './entity.component';
 export { UiDetailPanelComponent } from './detail-panel.component';
 export { UiDetailSectionComponent } from './detail-section.component';
+export { UiDetailRowComponent } from './detail-row.component';
 export { UiToggleComponent } from './toggle.component';
 export { UiSectionDividerComponent } from './section-divider.component';
 export { UiDocumentListComponent } from './document-list.component';

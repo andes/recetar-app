@@ -15,7 +15,8 @@ import { UiAlertComponent } from '@shared/ui';
 import { NgxTurnstileModule } from '@shared/ngx-turnstile/ngx-turnstile.module';
 import { NgxTurnstileFormsModule } from '@shared/ngx-turnstile/ngx-turnstile-forms.module';
 import { NotificationService } from '@shared/services/notification.service';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { normalizeHttpError } from '@shared/utils/http-error.util';
+import { resolveErrorPresentation } from '@shared/utils/error-presentation.util';
 import { cuilValidator } from '@utils/custome-validators/cuil.validator';
 import { toRegisterPharmacistPayload, RegisterPharmacistInput } from '@models/dto/register.dto';
 
@@ -53,6 +54,7 @@ export class RegisterPharmacistComponent implements OnInit, OnDestroy {
     submitted = false;
     isSubmitting = false;
     serverError: string | null = null;
+    serverErrorDescription: string | null = null;
 
     private destroy$ = new Subject<void>();
 
@@ -94,6 +96,7 @@ export class RegisterPharmacistComponent implements OnInit, OnDestroy {
     onSubmit(): void {
         this.submitted = true;
         this.serverError = null;
+        this.serverErrorDescription = null;
         if (this.form.invalid) {
             return;
         }
@@ -120,8 +123,10 @@ export class RegisterPharmacistComponent implements OnInit, OnDestroy {
             },
             error: (error) => {
                 this.isSubmitting = false;
-                this.serverError = getHttpErrorMessage(error, 'No se pudo validar la farmacia');
-                this.notification.httpError(error);
+                const normalized = normalizeHttpError(error);
+                const presentation = resolveErrorPresentation(normalized);
+                this.serverError = presentation.title;
+                this.serverErrorDescription = presentation.description;
             },
         });
     }
@@ -140,8 +145,10 @@ export class RegisterPharmacistComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/auth/login']);
             },
             error: (error) => {
-                this.serverError = getHttpErrorMessage(error, 'No se pudo crear la cuenta');
-                this.notification.httpError(error);
+                const normalized = normalizeHttpError(error);
+                const presentation = resolveErrorPresentation(normalized);
+                this.serverError = presentation.title;
+                this.serverErrorDescription = presentation.description;
             },
         });
     }

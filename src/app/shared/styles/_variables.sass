@@ -78,21 +78,21 @@ $primary-600: #4B5563
 $primary-700: #374151
 
 // ========================================
-// Secondary palette — Azul violeta (#5959ff)
-$secondary: #5959ff
-$secondary-dark: #3f3fe0
-$secondary-light: #8a8aff
-$secondary-50: #f1f1ff
-$secondary-100: #e3e3ff
-$secondary-200: #c7c7ff
-$secondary-300: #a3a3ff
-$secondary-400: #7d7dff
-$secondary-500: #5959ff
-$secondary-600: #3f3fe0
+// Secondary palette — Indigo (#3d2fec)
+$secondary: #3d2fec
+$secondary-dark: #3326c9
+$secondary-light: #9e97f5
+$secondary-50: #f2f0fe
+$secondary-100: #eceafd
+$secondary-200: #d8d5fb
+$secondary-300: #bbb6f8
+$secondary-400: #8178f3
+$secondary-500: #3d2fec
+$secondary-600: #3326c9
 
 // Secondary complements (accent for gradients)
-$secondary-accent-light: #8a8aff
-$secondary-accent-dark: #3333b8
+$secondary-accent-light: #9e97f5
+$secondary-accent-dark: #2b21a5
 
 // ========================================
 // Highlight color — Rosa Suave (#F472B6)
@@ -123,22 +123,23 @@ $highlight-5-bg-dark: #314242
 // ========================================
 // Neutral surfaces & text
 // ========================================
-$bg-body: #f6f6f6
-$bg-gradient: linear-gradient(180deg, #f5f3f9, #dde2f1 100%)
+$bg-body: #f1f1f3
+$bg-gradient: linear-gradient(to right, $secondary, #03a9f4)
 $bg-card: #FFFFFF
 $bg-over-body: #ebe9ec
 $bg-raised: #FFFFFF
-$bg-header: #ebe9ec
-// Sidebar de navegación: fondo fijo (mismo en light y dark)
-$sidebar-bg: linear-gradient(180deg,rgba(50, 52, 84, 1) 0%, rgba(55, 49, 115, 1) 100%)
-$sidebar-hover-bg: rgba(255, 255, 255, 0.12)
+$bg-header: #e2dee5
+$sidebar-bg: #e2dee5
+// $sidebar-bg: linear-gradient(180deg,rgba(226, 222, 229, 1) 0%, rgba(220, 226, 245, 1) 100%);
+$sidebar-hover-bg: #efedf0
 $sidebar-brand-border: rgba(255, 255, 255, 0.15)
 $text-primary: #212026
 $text-primary-light: #ffffff
-$text-secondary: #7f7d95
+$text-secondary: #475467
 $text-disabled: #7f7d95
-$border-color: #e9e7ef
+$border-color: #d0d5dd
 $border-strong: #cbd5e1
+$border-translucent: rgba($border-color, 0.6)
 $hover-bg: #eef2ff
 $footer-bg: #e8e7f1
 $icon-muted: #94A3B8
@@ -146,18 +147,18 @@ $icon-muted: #94A3B8
 // ========================================
 // Status colors
 // ========================================
-$error-bg: #ffe7e9
-$error-fill: #ff2f76
-$error-text: #C0392B
+$error-bg: #ffe9e9
+$error-fill: #df2020
+$error-text: #df2020
 $error-text-dark: #FCA5A5
 $warning-bg: #fff7d7
-$warning-text: #B45309
+$warning-text: #b45309
 $warning-text-dark: #FCD34D
 $warning-fill: #f59e0b
 $success-bg: #dbf4e5
-$success-text: #1A7A4A
-$info-bg: #E8F3FA
-$info-text: #0b6bd4
+$success-text: #1f7a5e
+$info-bg: #f1f3ff
+$info-text: #5c68c8
 
 // ========================================
 // Gold accent (matrículas)
@@ -171,35 +172,23 @@ $gold-fill: #B98900
 $chip-success-bg: #dbf4e5
 $chip-warning-bg: #fff7d7
 $chip-error-bg: #ffe7e9
-$chip-info-bg: #def4ff
-$chip-secondary-bg: #e3e3ff
+$chip-info-bg: #f1f3ff
+$chip-secondary-bg: #eceafd
 
 $chip-success-bg-dark: #1E4A34
 $chip-warning-bg-dark: #4A3A1E
 $chip-error-bg-dark: #4E2725
 $chip-info-bg-dark: #1E3A52
-$chip-secondary-bg-dark: #1e1e4a
+$chip-secondary-bg-dark: #2c239e
 $chip-primary-bg-dark: #2C3340
 
-// ========================================
-// Chip (badge) text — color de cada tipo
-// acercado al negro de primary
-// ========================================
-@function chip-text-color($base)
-  $mixed: color.mix($primary, $base, 40%)
-  @return rgb(
-    math.round(color.channel($mixed, 'red', $space: rgb)),
-    math.round(color.channel($mixed, 'green', $space: rgb)),
-    math.round(color.channel($mixed, 'blue', $space: rgb))
-  )
-
-$chip-neutral-text: $text-primary
+$chip-neutral-text: #64748b
 $chip-primary-text: $primary
-$chip-success-text: chip-text-color($success-text)
-$chip-warning-text: chip-text-color($warning-fill)
-$chip-error-text: chip-text-color($error-fill)
-$chip-info-text: chip-text-color($info-text)
-$chip-secondary-text: chip-text-color($secondary)
+$chip-success-text: $success-text
+$chip-warning-text: $warning-text
+$chip-error-text: $error-text
+$chip-info-text: $info-text
+$chip-secondary-text: $secondary
 
 $chip-neutral-text-dark: #E5E7EB
 $chip-primary-text-dark: #E5E7EB
@@ -207,7 +196,7 @@ $chip-success-text-dark: #6EE7B7
 $chip-warning-text-dark: #FCD34D
 $chip-error-text-dark: #FCA5A5
 $chip-info-text-dark: #7DD3FC
-$chip-secondary-text-dark: #bfbfff
+$chip-secondary-text-dark: #bbb6f8
 
 // ========================================
 // Role identity colors
@@ -225,9 +214,9 @@ $cert-bg: #effcf5
 $cert-icon: #60be8f
 $pract-bg: #fff6eb
 $pract-icon: #ff9d16
-$receta: #5959ff
-$receta-bg: #f1f1ff
-$receta-icon: #5959ff
+$receta: #3d2fec
+$receta-bg: #f2f0fe
+$receta-icon: #3d2fec
 
 // Document / medication type colors — dark
 $med-generic-bg-dark: #271d3f
@@ -236,9 +225,9 @@ $cert-bg-dark: #15301f
 $cert-icon-dark: #6fd79c
 $pract-bg-dark: #33270f
 $pract-icon-dark: #f6b24d
-$receta-dark: #8a8aff
-$receta-bg-dark: #1a1a3d
-$receta-icon-dark: #8a8aff
+$receta-dark: #9e97f5
+$receta-bg-dark: #1d194d
+$receta-icon-dark: #9e97f5
 
 // ========================================
 // Elevation (primary-based shadows)
@@ -267,6 +256,7 @@ $text-disabled-dark: #64748b
 $icon-muted-dark: #94a3b8
 $border-color-dark: #334155
 $border-strong-dark: #475569
+$border-translucent-dark: rgba($border-color-dark, 0.7)
 $hover-bg-dark: #253246
 $footer-bg-dark: #020617
 
@@ -285,7 +275,8 @@ $gold-fill-dark: #E8C24A
 $primary-50-dark: #182132
 $primary-100-dark: #1f2a3d
 $primary-200-dark: #2b3a52
-$secondary-50-dark: #1a1a3d
+$secondary-50-dark: #1d194d
+$secondary-100-dark: #2c239e
 
 $elevation-0-dark: none
 $elevation-1-dark: 0 2px 12px rgba(0, 0, 0, 0.30)

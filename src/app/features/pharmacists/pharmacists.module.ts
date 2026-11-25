@@ -11,8 +11,10 @@ import { UiPaginatorComponent } from '@shared/ui/paginator.component';
 import { UiUndoCountdownComponent } from '@shared/ui/undo-countdown.component';
 import { UiBadgeChipComponent } from '@shared/ui/badge-chip.component';
 import { UiListItemComponent } from '@shared/ui/list-item.component';
+import { UiMedAvatarComponent } from '@shared/ui/med-avatar.component';
 import { UiEntityComponent } from '@shared/ui/entity.component';
 import { UiDetailPanelComponent } from '@shared/ui/detail-panel.component';
+import { UiDetailRowComponent } from '@shared/ui/detail-row.component';
 import { UiDetailSectionComponent } from '@shared/ui/detail-section.component';
 import { UiResultsListComponent } from '@shared/ui/results-list.component';
 import { UiFieldInputComponent } from '@shared/ui/field-input.component';
@@ -40,8 +42,10 @@ import { DispensePreviewPanelComponent } from './components/dispense-preview-pan
         UiUndoCountdownComponent,
         UiBadgeChipComponent,
         UiListItemComponent,
+        UiMedAvatarComponent,
         UiEntityComponent,
         UiDetailPanelComponent,
+        UiDetailRowComponent,
         UiDetailSectionComponent,
         UiResultsListComponent,
         UiFieldInputComponent,

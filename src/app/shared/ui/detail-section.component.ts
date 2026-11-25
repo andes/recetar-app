@@ -44,12 +44,20 @@ import { Component, Input } from '@angular/core';
             padding: var(--space-3);
         }
 
+        .detail-section.box .detail-section-body ::ng-deep ui-detail-row:first-child {
+            border-top: 0;
+        }
+
+        .detail-section.box .detail-section-body ::ng-deep ui-detail-row:last-child {
+            border-bottom: 0;
+        }
+
         .detail-section.box-neutral .detail-section-body {
-            background: var(--primary-50);
+            background: var(--primary-100);
         }
 
         .detail-section.box-info .detail-section-body {
-            background: var(--secondary-50);
+            background: var(--info-bg);
         }
 
         .detail-section.box-warning .detail-section-body {

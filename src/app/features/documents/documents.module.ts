@@ -13,9 +13,11 @@ import { UiSearchBarComponent } from '@shared/ui/search-bar.component';
 import { UiDrawerComponent } from '@shared/ui/drawer.component';
 import { UiEmptyStateComponent } from '@shared/ui/empty-state.component';
 import { UiListItemComponent } from '@shared/ui/list-item.component';
+import { UiMedAvatarComponent } from '@shared/ui/med-avatar.component';
 import { UiEntityComponent } from '@shared/ui/entity.component';
 import { UiBadgeChipComponent } from '@shared/ui/badge-chip.component';
 import { UiDetailPanelComponent } from '@shared/ui/detail-panel.component';
+import { UiDetailRowComponent } from '@shared/ui/detail-row.component';
 import { UiDetailSectionComponent } from '@shared/ui/detail-section.component';
 import { UiResultsListComponent } from '@shared/ui/results-list.component';
 import { UiFieldInputComponent } from '@shared/ui/field-input.component';
@@ -48,9 +50,11 @@ import { DocumentsRoutingModule, routingComponents } from './documents-routing.m
         UiDrawerComponent,
         UiEmptyStateComponent,
         UiListItemComponent,
+        UiMedAvatarComponent,
         UiEntityComponent,
         UiBadgeChipComponent,
         UiDetailPanelComponent,
+        UiDetailRowComponent,
         UiDetailSectionComponent,
         UiResultsListComponent,
         UiFieldInputComponent,

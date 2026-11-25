@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewEncapsulation, booleanAttribute, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
+import { Component, ElementRef, Input, Output, EventEmitter, ViewEncapsulation, booleanAttribute, inject, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatButtonModule } from '@angular/material/button';
@@ -113,7 +113,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
         .ui-drawer-footer {
             flex-shrink: 0;
-            padding: var(--space-3) var(--space-4);
+            padding: var(--space-4) var(--space-6);
             border-top: 1px solid var(--border-color);
             background: var(--bg-card);
         }
@@ -132,13 +132,40 @@ export class UiDrawerComponent implements OnChanges, OnDestroy {
     @Input({ transform: booleanAttribute }) hasBackdrop = true;
     @Output() closed = new EventEmitter<void>();
 
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private scrollResetTimer: ReturnType<typeof setTimeout> | null = null;
+
     ngOnChanges(changes: SimpleChanges): void {
         if (!changes['open']) { return; }
         this.toggleBodyLock(this.open);
+        if (this.open) {
+            this.scheduleScrollReset();
+        }
     }
 
     ngOnDestroy(): void {
+        this.clearScrollResetTimer();
         this.toggleBodyLock(false);
+    }
+
+    private scheduleScrollReset(): void {
+        this.clearScrollResetTimer();
+        this.scrollResetTimer = setTimeout(() => {
+            this.scrollResetTimer = null;
+            const drawer = this.host.nativeElement.querySelector('.ui-drawer');
+            if (!drawer) { return; }
+            drawer.querySelectorAll<HTMLElement>('.detail-scroll, .panel-scroll').forEach((el) => {
+                el.scrollTop = 0;
+                el.scrollLeft = 0;
+            });
+        }, 0);
+    }
+
+    private clearScrollResetTimer(): void {
+        if (this.scrollResetTimer) {
+            clearTimeout(this.scrollResetTimer);
+            this.scrollResetTimer = null;
+        }
     }
 
     private toggleBodyLock(open: boolean): void {

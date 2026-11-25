@@ -115,7 +115,7 @@ Estados: `cubierto`, `parcial`, `gap` y `env-gated` (requiere un dato/flag del a
 
 | Requisito | Tests | Estado | Notas |
 |---|---|---|---|
-| Inicio de sesion | AUTH-001 | cubierto | |
+| Inicio de sesion | AUTH-001, AUTH-002, AUTH-004, AUTH-006, AUTH-007 | cubierto | éxito, credenciales inválidas, contraseña vencida y fallback |
 | Restauracion de sesion al iniciar | SES-001 | cubierto | storageState + reload |
 | Renovacion automatica de token | SES-002 | cubierto | 406 + refresh mockeado |
 | Cierre de sesion | SES-003 | cubierto | tokens y ruta protegida |

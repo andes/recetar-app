@@ -7,7 +7,7 @@ import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { FormFieldComponent } from '@shared/components/form-field/form-field.component';
 import { NotificationService } from '@shared/services/notification.service';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 import { AuthService } from '@auth/services/auth.service';
 
 @Component({
@@ -97,7 +97,7 @@ export class PasswordPanelComponent implements OnInit, OnDestroy {
                     this.submitted = false;
                 },
                 error: (error) => {
-                    const msg = getHttpErrorMessage(error, 'Error al cambiar contraseña');
+                    const msg = getUserFacingErrorMessage(error, 'Error al cambiar contraseña');
                     this.notification.error(msg);
                 }
             });

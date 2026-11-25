@@ -1,13 +1,19 @@
-<mat-toolbar *ngIf="isLoggedIn$ | async" class="header-toolbar">
+<mat-card *ngIf="isLoggedIn$ | async">
   <div class="header-container">
     <div class="header-left-section">
-      <div class="menu-area">
+      <div class="menu-area sidebar-menu-area">
         <button matButton="tonal" class="btn-icon menu-button" (click)="menuClick.emit()"
           [matTooltip]="sidebarToggleTooltip">
           <ui-icon [icon]="sidebarToggleIcon" size="md" [transparent]="true"></ui-icon>
         </button>
       </div>
 
+      <a class="brand" [routerLink]="['/dashboard']" aria-label="RecetAR - Inicio">
+        <img [src]="isDark ? 'assets/logo-light.svg' : 'assets/logo.svg'" alt="RecetAR" class="brand-logo">
+      </a>
+    </div>
+
+    <div class="header-right-section">
       <div class="menu-area">
         <button matButton="tonal" class="btn-icon menu-button" (click)="toggleTheme()"
           [matTooltip]="isDark ? 'Modo claro' : 'Modo oscuro'">
@@ -20,9 +26,7 @@
           <ui-icon icon="help_outline" size="md" [transparent]="true"></ui-icon>
         </button>
       </div>
-    </div>
 
-    <div class="header-right-section">
       <div class="menu-area">
         <button matButton="tonal" class="btn-icon menu-button" matTooltip="Notificaciones">
           <ui-icon icon="notifications_none" size="md" [transparent]="true"></ui-icon>
@@ -32,7 +36,7 @@
       <div class="user-menu-wrapper" [class.open]="menuOpen">
         <ui-user-menu [open]="menuOpen" (openChange)="menuOpen = $event">
           <button type="button" class="user-trigger" menuTrigger>
-            <span class="user-avatar text-xs">{{ userInitials }}</span>
+            <span class="user-avatar text-caption">{{ userInitials }}</span>
             <span class="user-info">
               <span class="user-info-name text-xs">{{ businessName$ | async | titlecase }}</span>
               <span *ngIf="roleLabel" class="user-info-role text-xs">{{ roleLabel }}</span>
@@ -45,9 +49,6 @@
           </button>
 
           <div menuHeader class="menu-header">
-            <ui-avatar size="md" variant="primary">
-              <ui-icon [icon]="roleIcon" [container]="false"></ui-icon>
-            </ui-avatar>
             <div class="menu-header-info">
               <strong class="menu-user-name text-base">{{ businessName$ | async | titlecase }}</strong>
               <span class="text-xs text-secondary">{{ userEmail }}</span>
@@ -68,4 +69,4 @@
       </div>
     </div>
   </div>
-</mat-toolbar>
+</mat-card>

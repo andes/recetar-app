@@ -1,8 +1,8 @@
 <app-canvas [showSidebar]="true" [sidebarItems]="sidebarItems" [noCard]="true"
     pageTitle="Auditoría de recetas" pageSubtitle="Consulte las recetas dispensadas por farmacia">
 
-    <ui-drawer [open]="drawerOpen" title="Detalle de receta" (closed)="closeDrawer()">
-        <app-prescription-detail-panel drawerContent [prescription]="selectedPrescription">
+    <ui-drawer [open]="drawerOpen" (closed)="closeDrawer()">
+        <app-prescription-detail-panel drawerContent [prescription]="selectedPrescription" (close)="closeDrawer()">
         </app-prescription-detail-panel>
 
         <div class="drawer-actions" drawerFooter *ngIf="canPrintSelected">

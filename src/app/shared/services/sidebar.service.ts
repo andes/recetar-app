@@ -11,7 +11,7 @@ export class SidebarService {
     getItems(): SidebarItem[] {
         const items: SidebarItem[] = [
             { icon: 'home', label: 'Inicio', route: '/dashboard' },
-            { icon: 'note_add', label: 'Prescribir', route: '/prescription/new' },
+            { icon: 'note_add', label: 'Prescribir', route: '/prescripcion' },
         ];
 
         const isProfessional = this.authService.isProfessionalRole() || this.authService.isProfessionalPublicRole();

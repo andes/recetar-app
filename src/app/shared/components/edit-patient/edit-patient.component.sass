@@ -2,23 +2,41 @@
 
 .edit-patient-header
     display: flex
-    align-items: center
+    align-items: flex-start
     gap: var(--space-2, 8px)
     font-weight: 500
     margin-bottom: var(--space-4, 16px)
     color: var(--text-primary)
 
+.edit-patient-heading
+    flex: 1
+    min-width: 0
+
+.edit-patient-validation-row
+    display: flex
+    justify-content: flex-end
+    margin-bottom: var(--space-4, 16px)
+
 .validation-btn
     margin-left: auto
+    flex-shrink: 0
 
 .edit-patient-form
     display: flex
     flex-direction: column
-    gap: var(--space-3, 12px)
+    gap: var(--space-4, 16px)
 
 .dni-mode-row
     display: flex
     align-items: center
+    justify-content: space-between
+    gap: var(--space-2, 8px)
+
+    ui-toggle
+        margin-left: 0
+
+    ui-badge-chip
+        flex-shrink: 0
 
 .name-mode-row
     display: flex
@@ -27,7 +45,7 @@
 .form-row
     display: flex
     flex-direction: column
-    gap: var(--space-3, 12px)
+    gap: var(--space-4, 16px) var(--space-3, 12px)
 
     @media (min-width: $small-devices + 1px)
         flex-direction: row

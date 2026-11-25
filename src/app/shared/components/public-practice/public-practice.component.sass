@@ -52,7 +52,7 @@
   .practice-status
     display: flex
     align-items: center
-    
+
     ::ng-deep mat-chip
       font-weight: 500 !important
       font-size: 14px !important
@@ -85,20 +85,21 @@
         white-space: nowrap !important
         direction: ltr !important
 
-        &.status-chip-active
-          background-color: #4caf50 !important
-          color: white !important
+      &.status-chip-active
+        background-color: #4caf50 !important
+        color: white !important
 
-        &.status-chip-completed
-          background-color: #2196f3 !important
-          color: white !important
+      &.status-chip-completed
+        background-color: #2196f3 !important
+        color: white !important
 
-        &.status-chip-cancelled
-          background-color: #f44336 !important
-          color: white !important
+      &.status-chip-cancelled
+        background-color: #f44336 !important
+        color: white !important
 
-        &:not([class*="status-chip-"])
-          color: white !important
+      &:not([class*="status-chip-"])
+        background-color: #4caf50 !important
+        color: white !important
 
 .practice-body
   padding: 30px

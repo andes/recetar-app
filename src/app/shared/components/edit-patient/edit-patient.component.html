@@ -1,10 +1,4 @@
-<div class="edit-patient-header">
-    <span>{{ isCreate ? 'Crear paciente' : 'Editar paciente' }}</span>
-    <ui-badge-chip *ngIf="validationStatus"
-        [variant]="validationStatus === 'validado' ? 'success' : 'warning'"
-        [icon]="validationStatus === 'validado' ? 'verified_user' : 'warning'">
-        {{ validationStatus === 'validado' ? 'Validado' : 'Sin validar' }}
-    </ui-badge-chip>
+<ng-template #validateButton>
     <button *ngIf="(!validationStatus || validationStatus === 'temporal') && !sinDni" matButton="tonal" class="mat-info" type="button"
         class="validation-btn" (click)="onValidate()" [disabled]="isValidating" matTooltip="Validar con RENAPER">
         <mat-spinner *ngIf="isValidating" diameter="18" class="btn-spinner"></mat-spinner>
@@ -13,12 +7,30 @@
             Validar
         </ng-container>
     </button>
+</ng-template>
+
+<div class="edit-patient-header" *ngIf="showHeader">
+    <div class="edit-patient-heading">
+        <span class="text-subtitle">{{ isCreate ? 'Crear paciente' : 'Editar paciente' }}</span>
+        <p class="text-sm text-secondary" *ngIf="subtitle">{{ subtitle }}</p>
+    </div>
+    <ng-container *ngTemplateOutlet="validateButton"></ng-container>
+</div>
+
+<div class="edit-patient-validation-row" *ngIf="!showHeader && (!validationStatus || validationStatus === 'temporal') && !sinDni">
+    <ng-container *ngTemplateOutlet="validateButton"></ng-container>
 </div>
 
 <form [formGroup]="editForm" class="edit-patient-form">
     <div class="dni-mode-row">
-        <ui-toggle [options]="dniModeOptions" [value]="dniMode" (valueChange)="onDniModeChange($event)">
+        <ui-toggle [options]="dniModeOptions" [value]="dniMode" [disabled]="isDniModeLocked"
+            (valueChange)="onDniModeChange($event)">
         </ui-toggle>
+        <ui-badge-chip ghost *ngIf="validationStatus"
+            [variant]="validationStatus === 'validado' ? 'success' : 'warning'"
+            [icon]="validationStatus === 'validado' ? 'verified_user' : 'warning'">
+            {{ validationStatus === 'validado' ? 'Validado' : 'Sin validar' }}
+        </ui-badge-chip>
     </div>
 
     <p class="text-secondary" *ngIf="sinDni">
@@ -70,7 +82,7 @@
         </app-form-field>
     </div>
 
-    <div class="edit-patient-actions">
+    <div class="edit-patient-actions" *ngIf="showActions">
         <button matButton="filled" type="button" (click)="onSubmit()" [disabled]="isSubmit">
             <mat-spinner *ngIf="isSubmit" diameter="20" class="btn-spinner"></mat-spinner>
             <ng-container *ngIf="!isSubmit">

@@ -4,7 +4,8 @@ import { UserService } from '@services/users.service';
 import { Role, RolesService } from '@services/roles.service';
 import { AndesApiResponse, AndesFormacionGradoData, AndesPharmacyData, AndesProfessionalData, AndesSearchService } from '@services/andes-search.service';
 import { NotificationService } from '@shared/services/notification.service';
-import { getHttpErrorMessage, getValidationDetails } from '@shared/utils/http-error.util';
+import { getValidationDetails } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 import { buildFieldErrors } from '@shared/utils/validation-messages.util';
 import { Subject, forkJoin, of } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, takeUntil, catchError } from 'rxjs/operators';
@@ -414,7 +415,7 @@ export class UserCreateComponent implements OnInit, OnDestroy {
                 return forkJoin({
                     pharmacyData: this.andesSearchService.searchPharmacy(cuil)
                 }).pipe(
-                    catchError((error) => of({ error: true as const, message: getHttpErrorMessage(error, '') }))
+                    catchError((error) => of({ error: true as const, message: getUserFacingErrorMessage(error, '') }))
                 );
             })
         ).subscribe({
@@ -560,7 +561,7 @@ export class UserCreateComponent implements OnInit, OnDestroy {
                 this.professionalNotFound = false;
 
                 return this.andesSearchService.searchProfessional(documento).pipe(
-                    catchError((error) => of({ error: true as const, message: getHttpErrorMessage(error, '') }))
+                    catchError((error) => of({ error: true as const, message: getUserFacingErrorMessage(error, '') }))
                 );
             })
         ).subscribe({

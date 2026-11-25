@@ -1,16 +1,12 @@
-<ui-detail-panel *ngIf="prescription; else empty">
+<ui-detail-panel *ngIf="prescription; else empty" kicker="Receta" [title]="headerTitle | titlecase"
+    (close)="close.emit()">
 
-    <div class="header-left" detailHeader>
-        <ui-badge-chip [status]="getStatus()" [dot]="true"></ui-badge-chip>
+    <div detailTags>
+        <ui-badge-chip ghost [status]="getStatus()"></ui-badge-chip>
         <ui-undo-countdown *ngIf="isDispensed()" [dispensedAt]="getDispensedAt()"></ui-undo-countdown>
     </div>
-    <ui-badge-chip detailHeader variant="info">
-        <strong class="mono text-sm">{{ getPrescriptionDate() | date: "dd MMM yyyy" }}</strong>
-    </ui-badge-chip>
 
     <div class="med">
-        <label>{{ andes ? "Genérico" : "Comercial" }}</label>
-        <h3 class="text-subtitle">{{ getMedicationName() | titlecase }}</h3>
         <small class="med-brand" *ngIf="getMedicationDetail()">{{ getMedicationDetail() | capitalize }}</small>
         <strong *ngIf="getMedicineType()" class="med-type {{ getMedicineType() }}">
             {{ getMedicineType() | titlecase }}
@@ -65,15 +61,10 @@
                 {{ getPatientDni() ? 'DNI ' + getPatientDni() : 'Sin DNI' }}<ng-container *ngIf="getPatientSex()"> &middot; {{ getPatientSex() }}</ng-container>
             </small>
         </ui-entity>
-        <div class="p-fields" *ngIf="getPatientObraSocial() || getPatientAfiliado()">
-            <div class="data-field" *ngIf="getPatientObraSocial()">
-                <span class="text-label">Obra social</span>
-                <strong class="text-value">{{ getPatientObraSocial() | titlecase }}</strong>
-            </div>
-            <div class="data-field" *ngIf="getPatientAfiliado()">
-                <span class="text-label">Nº afiliado</span>
-                <strong class="text-value">{{ getPatientAfiliado() }}</strong>
-            </div>
+        <div class="detail-list" *ngIf="getPatientObraSocial() || getPatientAfiliado()">
+            <ui-detail-row label="Obra social" [value]="getPatientObraSocial() | titlecase"
+                *ngIf="getPatientObraSocial()" />
+            <ui-detail-row label="Nº afiliado" [value]="getPatientAfiliado()" *ngIf="getPatientAfiliado()" />
         </div>
     </ui-detail-section>
 
@@ -85,15 +76,22 @@
         <p class="text-sm">{{ getIndications() | capitalize }}</p>
     </ui-detail-section>
 
+    <ui-detail-section label="Detalles del documento">
+        <div class="detail-list">
+            <ui-detail-row label="Fecha de receta"
+                [value]="getPrescriptionDate() ? (getPrescriptionDate() | date: 'd MMM yyyy') : '—'" />
+        </div>
+    </ui-detail-section>
+
     <ui-detail-section label="Profesional">
-        <ui-entity icon="stethoscope">
+        <ui-entity icon="stethoscope" variant="primary">
             <strong entityName class="text-subtitle">{{ getProfessionalName() | titlecase }}</strong>
             <small entityMeta class="text-xs text-secondary">Matrícula {{ getProfessionalEnrollment() || "—" }}</small>
         </ui-entity>
     </ui-detail-section>
 
     <ui-detail-section label="Organización" *ngIf="getOrganization()">
-        <ui-entity icon="apartment">
+        <ui-entity icon="apartment" variant="primary">
             <strong entityName class="text-value">{{ getOrganization() | titlecase }}</strong>
         </ui-entity>
     </ui-detail-section>

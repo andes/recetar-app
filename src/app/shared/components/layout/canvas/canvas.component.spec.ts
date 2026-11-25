@@ -1,7 +1,22 @@
 import { Component, DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { BehaviorSubject } from 'rxjs';
 import { CanvasComponent } from './canvas.component';
+import { BreakpointService } from '@shared/services/breakpoint.service';
+
+class BreakpointServiceMock {
+    isMobile$ = new BehaviorSubject(false);
+    isCompact$ = new BehaviorSubject(false);
+
+    isMobile(): boolean {
+        return this.isMobile$.value;
+    }
+
+    isCompact(): boolean {
+        return this.isCompact$.value;
+    }
+}
 
 @Component({
     standalone: true,
@@ -10,7 +25,7 @@ import { CanvasComponent } from './canvas.component';
         <app-canvas
             [noCard]="noCard"
             [showHeader]="showHeader"
-            [showFooter]="false"
+            [showFooter]="showFooter"
             [showSidebar]="false"
             [flush]="flush">
             <div class="projected-content">hello</div>
@@ -20,6 +35,7 @@ import { CanvasComponent } from './canvas.component';
 class TestHostComponent {
     noCard = false;
     showHeader = false;
+    showFooter = false;
     flush = false;
 }
 
@@ -28,14 +44,20 @@ describe('CanvasComponent', () => {
     let host: TestHostComponent;
     let canvasDebug: DebugElement;
     let contentInner: DebugElement;
+    let breakpoint: BreakpointServiceMock;
 
     beforeEach(waitForAsync(() => {
+        breakpoint = new BreakpointServiceMock();
         TestBed.configureTestingModule({
-            imports: [TestHostComponent]
+            imports: [TestHostComponent],
+            providers: [
+                { provide: BreakpointService, useValue: breakpoint }
+            ]
         }).compileComponents();
     }));
 
     beforeEach(() => {
+        localStorage.clear();
         hostFixture = TestBed.createComponent(TestHostComponent);
         host = hostFixture.componentInstance;
         hostFixture.detectChanges();
@@ -89,5 +111,49 @@ describe('CanvasComponent', () => {
 
         expect(canvasDebug.query(By.css('.canvas-body.flush'))).toBeTruthy();
         expect(contentInner.nativeElement.classList.contains('flush')).toBeTrue();
+    });
+
+    it('colapsa automáticamente al entrar en modo compacto', () => {
+        const canvas = canvasDebug.componentInstance as CanvasComponent;
+        expect(canvas.sidebarCollapsed).toBeFalse();
+
+        breakpoint.isCompact$.next(true);
+        expect(canvas.sidebarCollapsed).toBeTrue();
+
+        breakpoint.isCompact$.next(false);
+        expect(canvas.sidebarCollapsed).toBeFalse();
+    });
+
+    it('persiste el colapso manual en localStorage', () => {
+        const canvas = canvasDebug.componentInstance as CanvasComponent;
+
+        canvas.toggleSidebar();
+        expect(canvas.sidebarCollapsed).toBeTrue();
+        expect(localStorage.getItem('sidebar_collapsed')).toBe('true');
+
+        canvas.toggleSidebar();
+        expect(canvas.sidebarCollapsed).toBeFalse();
+        expect(localStorage.getItem('sidebar_collapsed')).toBeNull();
+    });
+
+    it('respeta la preferencia manual al volver de compacto', () => {
+        const canvas = canvasDebug.componentInstance as CanvasComponent;
+
+        canvas.toggleSidebar();
+        expect(canvas.sidebarCollapsed).toBeTrue();
+
+        breakpoint.isCompact$.next(true);
+        expect(canvas.sidebarCollapsed).toBeTrue();
+
+        breakpoint.isCompact$.next(false);
+        expect(canvas.sidebarCollapsed).toBeTrue();
+    });
+
+    it('renderiza el footer dentro del canvas-body cuando showFooter=true', () => {
+        host.showFooter = true;
+        hostFixture.detectChanges();
+
+        const body = canvasDebug.query(By.css('.canvas-body'));
+        expect(body.query(By.css('app-footer'))).toBeTruthy();
     });
 });

@@ -6,7 +6,11 @@ import { MatIconModule } from '@angular/material/icon';
     selector: 'ui-patient-avatar',
     imports: [MatIconModule],
     template: `
-        <div class="patient-avatar" [class.female]="isFemale" [class.other]="isOther">
+        <div
+            class="patient-avatar"
+            [class.female]="isFemale"
+            [class.other]="isOther"
+            [class.neutral]="variant === 'neutral'">
             <mat-icon>{{ icon }}</mat-icon>
         </div>
     `,
@@ -37,6 +41,11 @@ import { MatIconModule } from '@angular/material/icon';
             color: var(--highlight-3);
         }
 
+        .patient-avatar.neutral {
+            background: var(--primary-100);
+            color: var(--text-primary);
+        }
+
         .patient-avatar mat-icon {
             font-size: 20px;
             width: 20px;
@@ -47,6 +56,7 @@ import { MatIconModule } from '@angular/material/icon';
 export class UiPatientAvatarComponent {
     @Input() sex?: string;
     @Input() genero?: string;
+    @Input() variant: 'colored' | 'neutral' = 'colored';
 
     get hasGenero(): boolean {
         return !!this.generoKey;

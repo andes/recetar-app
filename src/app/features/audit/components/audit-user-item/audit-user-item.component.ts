@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { User } from '@interfaces/users';
 import { RolesService } from '@services/roles.service';
 import { getStatusLabel, getStatusVariant } from '@shared/utils/status.utils';
+import { formatTaxId } from '@shared/utils/tax-id.util';
 
 @Component({
     selector: 'app-audit-user-item',
@@ -49,6 +50,10 @@ export class AuditUserItemComponent {
 
     get statusVariant(): string {
         return getStatusVariant(this.user?.isActive ? 'active' : 'inactive');
+    }
+
+    get cuilLabel(): string {
+        return formatTaxId(this.user?.cuil);
     }
 
     onSelect(): void {

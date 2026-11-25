@@ -5,7 +5,7 @@ import { takeUntil, finalize, catchError } from 'rxjs/operators';
 import { SidebarItem } from '@shared/components/layout/sidebar/sidebar.component';
 import { SidebarService } from '@shared/services/sidebar.service';
 import { NotificationService } from '@shared/services/notification.service';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 import { ProfileService } from '../../services/profile.service';
 import { AuthService } from '@auth/services/auth.service';
 import { SecurityPinService } from '../../services/security-pin.service';
@@ -112,7 +112,7 @@ export class ProfileHomeComponent implements OnInit, OnDestroy {
                     this.currentUser = user;
                 },
                 error: (error) => {
-                    const msg = getHttpErrorMessage(error, 'Error al cargar los datos del usuario');
+                    const msg = getUserFacingErrorMessage(error, 'Error al cargar los datos del usuario');
                     this.notification.error(msg);
                 }
             });

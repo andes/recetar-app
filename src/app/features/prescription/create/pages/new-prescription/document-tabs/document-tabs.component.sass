@@ -90,6 +90,144 @@
             color: var(--text-secondary)
             margin: 0
 
+// ==================== RX DRAFT — FOCO ÍNDIGO ====================
+
+.rx-draft-head
+    display: flex
+    align-items: flex-start
+    justify-content: space-between
+    gap: var(--space-3)
+    padding: var(--space-3)
+    border-bottom: 1px solid var(--secondary-100)
+
+.rx-draft-heading
+    min-width: 0
+
+.rx-draft-title
+    margin: 0
+    overflow-wrap: anywhere
+
+.rx-draft-legend
+    margin: var(--space-1) 0 0
+
+.rx-draft-tag
+    flex: none
+    margin-top: 1px
+
+.rx-draft-body
+    padding: 0 var(--space-3) var(--space-4)
+
+    > .draft-errors
+        margin-top: var(--space-3)
+        margin-bottom: 0
+
+.rx-draft-item
+    padding: var(--space-4) 0 var(--space-3)
+    border-bottom: 1px solid var(--secondary-100)
+
+.rx-draft-item-head
+    display: flex
+    align-items: flex-start
+    gap: var(--space-2)
+
+.rx-draft-num
+    display: grid
+    place-items: center
+    width: 26px
+    height: 26px
+    margin-top: 1px
+    flex: none
+
+.rx-draft-item-main
+    flex: 1
+    min-width: 0
+
+.rx-draft-item-name
+    margin: 0
+    min-width: 0
+    overflow-wrap: anywhere
+
+.rx-draft-item-sub
+    margin: var(--space-1) 0 0
+
+.rx-draft-facts
+    display: flex
+    flex-direction: column
+    margin-top: var(--space-1)
+
+.rx-draft-fact
+    display: flex
+    align-items: baseline
+    gap: var(--space-1)
+    margin: 0
+    min-width: 0
+
+.rx-draft-fact-k
+    flex: 0 0 5.25rem
+    white-space: nowrap
+
+    &::after
+        content: ":"
+
+.rx-draft-fact-v
+    flex: 1
+    min-width: 0
+    overflow-wrap: anywhere
+
+.rx-draft-fact-v--clamp
+    display: -webkit-box
+    -webkit-box-orient: vertical
+    -webkit-line-clamp: 3
+    overflow: hidden
+
+.rx-draft-controls
+    display: flex
+    align-items: center
+    justify-content: space-between
+    flex-wrap: nowrap
+    gap: var(--space-3)
+    margin-top: var(--space-3)
+    padding-top: var(--space-3)
+    border-top: 1px solid var(--secondary-100)
+
+.rx-draft-actions
+    display: flex
+    align-items: center
+    gap: var(--space-1)
+    flex: none
+
+.rx-draft-add-wrap
+    margin-top: var(--space-3)
+
+.rx-draft-empty-title
+    margin: 0
+
+.rx-draft-empty-text
+    max-width: 340px
+    margin: 0
+
+.rx-draft-foot
+    display: flex
+    align-items: baseline
+    justify-content: space-between
+    gap: var(--space-3)
+    padding: var(--space-3)
+    background: var(--secondary-50)
+    border-top: 1px solid var(--secondary-100)
+
+.rx-draft-foot-value
+    white-space: nowrap
+
+@media (min-width: $small-devices + 1px)
+    .rx-draft-head
+        padding: var(--space-4) var(--space-4) var(--space-3)
+
+    .rx-draft-body
+        padding: 0 var(--space-4) var(--space-4)
+
+    .rx-draft-foot
+        padding: var(--space-3) var(--space-4)
+
 // ==================== DRAFT LIST (inside card) ====================
 
 .draft-list
@@ -105,20 +243,6 @@
     flex-direction: column
     gap: var(--space-2)
     margin-bottom: var(--space-2)
-
-.draft-footer
-    display: flex
-    align-items: center
-    justify-content: space-between
-    gap: var(--space-3)
-    padding: var(--space-3) var(--space-4)
-    border-top: 1px dashed var(--secondary-200)
-
-    .draft-summary
-        color: var(--text-secondary)
-
-        b
-            color: var(--text-primary)
 
 .draft-alert
     margin: var(--space-6) 0
@@ -137,23 +261,12 @@
         gap: var(--space-3)
         width: 100%
 
-    .draft-description
-        display: flex
-        flex-direction: column
-        width: 100%
-
     .item-title
         font-weight: 500
 
     .item-body
         flex: 1
         min-width: 0
-
-    .draft-treatment
-        align-self: flex-start
-        flex-shrink: 0
-        display: flex
-        gap: 5px
 
     .item-title
         text-transform: none
@@ -422,75 +535,279 @@
     &:hover
         background: transparent
 
-// ==================== RX HISTORY ITEM (2 filas) ====================
+// ==================== RX HISTORY (Historial de recetas) ====================
 
-.history-panel .rx-history-item
-    flex-direction: column
-    align-items: stretch
-    gap: 6px
+.rx-history
+    padding-top: var(--space-4)
+    border-top: 1px solid var(--border-color)
 
-    .rx-main
-        display: flex
-        flex-direction: column
-        gap: 8px
-        min-width: 0
-
-        @media (min-width: $small-devices + 1px)
-            flex-direction: row
-            align-items: center
-            gap: var(--space-3)
-
-        .item-body
-            flex: 1
-            min-width: 0
-
-        .item-title
-            display: block
-            white-space: nowrap
-            overflow: hidden
-            text-overflow: ellipsis
-            -webkit-line-clamp: unset
-            -webkit-box-orient: unset
-
-        .item-meta
-            min-width: 0
-            overflow: hidden
-            gap: 5px
-            color: var(--text-secondary)
-
-        .rx-reuse-btn
-            flex-shrink: 0
-            align-self: flex-end
-
-            @media (min-width: $small-devices + 1px)
-                align-self: center
-
-// ==================== TREATMENT RECETAS (nested list) ====================
-
-:host ::ng-deep .accordion .rx-treatment-recetas
-    margin-top: 20px
-
-:host ::ng-deep .accordion .rx-treatment-receta
+.rx-history-head
     display: flex
     align-items: center
-    gap: 8px
-    padding: 4px
+    justify-content: space-between
+    flex-wrap: wrap
+    gap: var(--space-2)
+    margin-bottom: var(--space-1)
+
+.rx-history-heading
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    gap: var(--space-2)
+    min-width: 0
+
+.rx-history-heading-title
+    margin: 0
+
+.rx-history-empty .rx-history-head
+    margin-bottom: var(--space-3)
+
+.rx-history-list
+    position: relative
+
+.rx-history-list.has-more
+    margin-bottom: var(--space-4)
+
+.rx-history-list.has-more .rx-history-panel:last-of-type .rx-history-row
+    padding-bottom: calc(var(--space-3) + var(--space-2))
+
+.rx-history-expand-btn
+    position: absolute
+    left: 50%
+    bottom: -14px
+    z-index: 2
+    transform: translateX(-50%)
+    width: 28px
+    height: 28px
+    padding: 0
+    display: flex
+    align-items: center
+    justify-content: center
+    border: none
+    border-radius: 50%
+    background: var(--bg-body)
+    color: var(--text-primary)
+    cursor: pointer
+    transition: color .15s, background-color .15s
+
+    .mat-icon
+        transition: transform .2s ease
+
+    &:hover
+        color: var(--secondary)
+
+    &.is-expanded
+        background: var(--secondary-50)
+        color: var(--secondary-dark)
+
+        .mat-icon
+            transform: rotate(180deg)
+
+    &:focus-visible
+        outline: 2px solid var(--secondary)
+        outline-offset: 2px
+
+.rx-history-accordion
+    display: block
+
+.rx-history-panel
+    --mat-expansion-container-background-color: transparent
+    --mat-expansion-container-shape: 0
+    --mat-expansion-container-elevation-shadow: none
+    --mat-expansion-header-collapsed-state-height: auto
+    --mat-expansion-header-expanded-state-height: auto
+    --mat-expansion-header-hover-state-layer-color: transparent
+    --mat-expansion-header-focus-state-layer-color: transparent
+    box-sizing: border-box
+    margin: 0
+    border-bottom: 1px solid var(--border-color)
+
+    &:last-of-type
+        border-bottom-color: transparent
+
+.rx-history-panel.mat-expanded,
+.rx-history-panel:has(.rx-history-row:hover)
+    border-bottom-color: var(--secondary)
+
+.rx-history-panel-header.mat-expansion-panel-header
+    height: auto
+    padding: 0
+
+    &:focus-visible
+        outline: 2px solid var(--secondary)
+        outline-offset: -2px
+        border-radius: var(--radius-sm)
+
+:host ::ng-deep .rx-history-panel-header .mat-content
+    margin: 0
+    min-width: 0
+    overflow: visible
+
+:host ::ng-deep .rx-history-panel .mat-expansion-panel-body
+    padding: 0
+
+:host ::ng-deep .rx-history-accordion .rx-history-panel.mat-expansion-panel-spacing
+    margin: 0
+
+.rx-history-panel:first-of-type .rx-history-row
+    border-top-left-radius: var(--radius-sm)
+    border-top-right-radius: var(--radius-sm)
+
+.rx-history-panel:last-of-type .rx-history-row
+    border-bottom-left-radius: var(--radius-sm)
+    border-bottom-right-radius: var(--radius-sm)
+
+.rx-history-row
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: var(--space-2) var(--space-3)
+    width: 100%
+    min-width: 0
+    padding: var(--space-3) var(--space-2)
+    transition: background-color .15s ease
+
+.rx-history-main
+    flex: 1 1 0
+    min-width: 0
+    display: flex
+    flex-direction: column
+    gap: var(--space-1)
+
+.rx-history-item-title
+    display: block
+    min-width: 0
+    overflow-wrap: anywhere
+
+.rx-history-meta
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    gap: var(--space-1) var(--space-2)
+    min-width: 0
+
+.rx-history-date
+    white-space: nowrap
+
+.rx-history-actions
+    display: flex
+    align-items: center
+    justify-content: flex-end
+    gap: var(--space-1)
+    flex: 0 0 100%
+
+.rx-reuse-btn
+    --mat-button-text-label-text-color: var(--secondary)
+    --mat-button-text-state-layer-color: var(--secondary)
+
+.rx-history-chevron
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 32px
+    height: 32px
+    flex-shrink: 0
+    border-radius: var(--radius-sm)
+    color: var(--text-secondary)
+    transition: background-color .15s ease, color .15s ease
+
+    .mat-icon
+        transition: transform .2s ease
+
+    &.is-open
+        background: var(--secondary-50)
+        color: var(--secondary)
+
+        .mat-icon
+            transform: rotate(180deg)
+
+.rx-history-detail
+    padding: var(--space-2) var(--space-4)
+
+.rx-history-detail-card
+    display: flex
+    flex-direction: column
+    gap: var(--space-3)
+    padding: var(--space-3)
+    background: var(--bg-body)
+    border: 1px solid var(--bg-over-body)
+    border-radius: var(--radius-md)
+
+.rx-history-detail-grid
+    display: grid
+    grid-template-columns: 1fr
+    gap: var(--space-3)
+    min-width: 0
+
+.rx-history-field
+    padding: 0
+    gap: var(--space-1)
+
+.rx-history-field-full
+    grid-column: 1 / -1
+
+.rx-history-muted
+    color: var(--text-disabled)
+
+.rx-history-divider
+    height: 1px
+    background: var(--border-color)
+
+.rx-history-treatment
+    display: flex
+    flex-direction: column
+    gap: var(--space-2)
+    min-width: 0
+
+.rx-history-treatment-list
+    display: flex
+    flex-direction: column
+    overflow: hidden
+    background: var(--bg-card)
+    border: 1px solid var(--border-color)
+    border-radius: var(--radius-sm)
+
+.rx-history-treatment-row
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    gap: var(--space-1) var(--space-3)
+    padding: var(--space-2) var(--space-3)
     border-bottom: 1px solid var(--border-color)
 
     &:last-child
         border-bottom: none
 
-:host ::ng-deep .accordion .rx-treatment-receta-date
+.rx-history-treatment-date
     flex-shrink: 0
-    font-family: var(--font-mono)
+    min-width: 76px
     color: var(--text-primary)
 
-:host ::ng-deep .accordion .rx-treatment-receta-dispensed
-    flex: 1
-    text-align: center
-    color: var(--text-secondary)
+.rx-history-treatment-note
+    flex: 1 1 140px
+    min-width: 0
 
-:host ::ng-deep .accordion .rx-treatment-receta-status
+.rx-history-treatment-status
     margin-left: auto
     flex-shrink: 0
     display: inline-flex
+
+@media (min-width: $small-devices + 1px)
+    .rx-history-row
+        flex-wrap: nowrap
+        gap: var(--space-3)
+        padding: var(--space-2) var(--space-2)
+
+    .rx-history-actions
+        flex: 0 0 auto
+        justify-content: flex-start
+
+    .rx-history-detail-card
+        padding: var(--space-4)
+
+    .rx-history-detail-grid
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+        gap: var(--space-3) var(--space-5)
+
+    .rx-history-detail-grid--two
+        grid-template-columns: repeat(2, minmax(0, 1fr))

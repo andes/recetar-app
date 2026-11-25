@@ -12,6 +12,11 @@ export class PatientFormPage {
     }
 
     async expectEditMode(): Promise<void> {
+        const dialog = this.page.getByRole('dialog');
+        if (await dialog.count() > 0) {
+            await expect(dialog.getByText('Editar paciente', { exact: true })).toBeVisible();
+            return;
+        }
         await expect(this.root.getByText('Editar paciente')).toBeVisible();
     }
 
@@ -53,10 +58,22 @@ export class PatientFormPage {
     }
 
     async save(): Promise<void> {
-        await this.root.getByRole('button', { name: /^(Crear|Guardar cambios)$/ }).click();
+        const dialogSave = this.page.getByRole('dialog')
+            .getByRole('button', { name: 'Guardar', exact: true });
+        if (await dialogSave.count() > 0) {
+            await dialogSave.click();
+            return;
+        }
+        await this.root.getByRole('button', { name: /^(Crear|Guardar|Guardar cambios)$/ }).click();
     }
 
     async cancel(): Promise<void> {
+        const dialogCancel = this.page.getByRole('dialog')
+            .getByRole('button', { name: 'Cancelar', exact: true });
+        if (await dialogCancel.count() > 0) {
+            await dialogCancel.click();
+            return;
+        }
         await this.root.getByRole('button', { name: 'Cancelar', exact: true }).click();
     }
 

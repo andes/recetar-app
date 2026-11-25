@@ -52,15 +52,19 @@ export class DocumentTabsComponent implements OnChanges, OnInit, OnDestroy {
 
     prescriptions: Prescriptions[] = [];
     prescriptionEntries: PrescriptionEntry[] = [];
+    visiblePrescriptionEntries: PrescriptionEntry[] = [];
     certificates: Certificate[] = [];
     practices: Practice[] = [];
 
+    historyExpanded = false;
     isLoading = false;
 
     expandedEntryKey: string | null = null;
     expandedCertificate: Certificate | null = null;
     expandedPractice: Practice | null = null;
 
+    readonly historyPageSize = 5;
+    private readonly historyLimit = 10;
     private destroy$ = new Subject<void>();
 
     constructor(
@@ -87,6 +91,29 @@ export class DocumentTabsComponent implements OnChanges, OnInit, OnDestroy {
     ngOnDestroy(): void {
         this.destroy$.next();
         this.destroy$.complete();
+    }
+
+    get displayedPrescriptionEntries(): PrescriptionEntry[] {
+        return this.historyExpanded
+            ? this.visiblePrescriptionEntries
+            : this.visiblePrescriptionEntries.slice(0, this.historyPageSize);
+    }
+
+    get hasMorePrescriptionEntries(): boolean {
+        return this.visiblePrescriptionEntries.length > this.historyPageSize;
+    }
+
+    toggleHistory(): void {
+        if (!this.hasMorePrescriptionEntries) { return; }
+        this.historyExpanded = !this.historyExpanded;
+        if (!this.historyExpanded && this.expandedEntryKey) {
+            const visibleKeys = this.visiblePrescriptionEntries
+                .slice(0, this.historyPageSize)
+                .map((entry) => entry.key);
+            if (!visibleKeys.includes(this.expandedEntryKey)) {
+                this.expandedEntryKey = null;
+            }
+        }
     }
 
     get typeTabs(): UiTabItem[] {
@@ -134,6 +161,10 @@ export class DocumentTabsComponent implements OnChanges, OnInit, OnDestroy {
         return this.draftMedications.reduce((sum, m) => sum + m.quantity, 0);
     }
 
+    formatDraftIndex(index: number): string {
+        return String(index + 1).padStart(2, '0');
+    }
+
     getTotalPrice(): number {
         return this.draftMedications.reduce((sum, m) => sum + (m.supply?.precio || 0) * m.quantity, 0);
     }
@@ -141,6 +172,15 @@ export class DocumentTabsComponent implements OnChanges, OnInit, OnDestroy {
     private cap(s: string): string {
         s = s.trim();
         return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+    }
+
+    getDraftSubtitle(med: MedicationItem): string {
+        if (med.type === 'magistral') { return 'Magistral'; }
+        return this.cap(med.supply?.presentacion || '');
+    }
+
+    getDraftObraSocial(med: MedicationItem): string {
+        return (med.obraSocial?.nombre || this.patient?.obraSocial?.nombre || '').trim();
     }
 
     getPrescriptionMedName(p: Prescriptions): string {
@@ -224,6 +264,8 @@ export class DocumentTabsComponent implements OnChanges, OnInit, OnDestroy {
     private resetData(): void {
         this.prescriptions = [];
         this.prescriptionEntries = [];
+        this.visiblePrescriptionEntries = [];
+        this.historyExpanded = false;
         this.certificates = [];
         this.practices = [];
         this.isLoading = false;
@@ -252,7 +294,10 @@ export class DocumentTabsComponent implements OnChanges, OnInit, OnDestroy {
         ).subscribe({
             next: (data: RecentDocumentsResponse) => {
                 this.prescriptions = data.prescriptions;
-                this.prescriptionEntries = this.buildEntries(data.prescriptions);
+                const entries = this.buildEntries(data.prescriptions);
+                this.prescriptionEntries = entries;
+                this.visiblePrescriptionEntries = entries.slice(0, this.historyLimit);
+                this.historyExpanded = false;
                 this.certificates = data.certificates;
                 this.practices = data.practices;
                 this.draftService.setRecentDocuments(data);
@@ -262,6 +307,8 @@ export class DocumentTabsComponent implements OnChanges, OnInit, OnDestroy {
             error: () => {
                 this.prescriptions = [];
                 this.prescriptionEntries = [];
+                this.visiblePrescriptionEntries = [];
+                this.historyExpanded = false;
                 this.certificates = [];
                 this.practices = [];
                 this.isLoading = false;
@@ -272,6 +319,11 @@ export class DocumentTabsComponent implements OnChanges, OnInit, OnDestroy {
 
     getTreatmentMonths(entry: PrescriptionEntry): number {
         return entry.base.tratamientoProlongado || 0;
+    }
+
+    getEntryDisplayDate(entry: PrescriptionEntry): Date {
+        const latest = entry.recetas[entry.recetas.length - 1];
+        return latest?.date ?? entry.base.date;
     }
 
     getDispensedCount(entry: PrescriptionEntry): number {

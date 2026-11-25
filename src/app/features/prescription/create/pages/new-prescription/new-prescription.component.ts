@@ -23,11 +23,12 @@ import { toPrescriptionPayload, toCertificatePayload, toPracticePayload } from '
 import { SecurityPinService } from '@features/profile/services/security-pin.service';
 import { PendingPrescriptionService } from '@features/profile/services/pending-prescription.service';
 import { SecurityPinDialogComponent } from '@features/profile/components/security-pin-dialog/security-pin-dialog.component';
+import { PatientDetailDialogComponent, PatientDetailDialogData, PatientDetailDialogMode, PatientDetailDialogResult } from '@features/patients/components/patient-detail-dialog/patient-detail-dialog.component';
 import { PendingPrescription } from '@features/profile/models/security-pin.model';
 import { SubOrganization } from '@interfaces/organizations';
 import { UserService } from '@services/users.service';
 import { getInitials, formatName, formatDni, getAge } from '@utils/patient-format';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 
 interface ProfessionalPayload {
     userId: string;
@@ -60,7 +61,6 @@ export class NewPrescriptionComponent implements OnInit, OnDestroy {
 
     draft: DocumentDraft = { type: 'prescription', patient: null, medications: [], certificateData: null, practiceData: null };
 
-    editingPatient = false;
     creatingPatient = false;
     creatingDocument: DocumentType | null = null;
     editingMedicationIndex: number | null = null;
@@ -540,8 +540,49 @@ export class NewPrescriptionComponent implements OnInit, OnDestroy {
         });
     }
 
+    get patientDisplayName(): string {
+        return formatName(this.draft.patient, true);
+    }
+
+    get patientRealName(): string {
+        return formatName(this.draft.patient);
+    }
+
+    get patientRealNameTooltip(): string {
+        return this.draft.patient?.nombreAutopercibido
+            ? `Nombre real: ${this.patientRealName}`
+            : '';
+    }
+
     editPatient(): void {
-        this.editingPatient = true;
+        this.openPatientDialog('edit');
+    }
+
+    viewPatient(): void {
+        this.openPatientDialog('detail');
+    }
+
+    private openPatientDialog(initialMode: PatientDetailDialogMode): void {
+        const patient = this.draft.patient;
+        if (!patient) { return; }
+
+        const dialogRef = this.dialog.open<PatientDetailDialogComponent, PatientDetailDialogData, PatientDetailDialogResult>(
+            PatientDetailDialogComponent,
+            {
+                data: { patient, initialMode },
+                width: '680px',
+                maxWidth: '95vw',
+                panelClass: 'dialog-flush',
+                disableClose: true,
+                ariaLabel: initialMode === 'edit' ? 'Editar paciente' : 'Datos del paciente',
+            },
+        );
+
+        dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((updatedPatient) => {
+            if (updatedPatient) {
+                this.onPatientSaved(updatedPatient);
+            }
+        });
     }
 
     removePatient(): void {
@@ -694,11 +735,6 @@ export class NewPrescriptionComponent implements OnInit, OnDestroy {
 
     onPatientSaved(updatedPatient: Patient): void {
         this.draftService.setPatient(updatedPatient);
-        this.editingPatient = false;
-    }
-
-    onPatientEditCancelled(): void {
-        this.editingPatient = false;
     }
 
     getSearchDni(): string | null {
@@ -843,7 +879,7 @@ export class NewPrescriptionComponent implements OnInit, OnDestroy {
                         this.openPinDialogAndSendMedications(professional, 'PIN incorrecto. Intentá de nuevo.');
                         return;
                     }
-                    this.setMedicationError(item, getHttpErrorMessage(error, 'No se pudo emitir la receta'));
+                    this.setMedicationError(item, getUserFacingErrorMessage(error, 'No se pudo emitir la receta'));
                     sendNext(index + 1);
                 }
             });
@@ -902,7 +938,7 @@ export class NewPrescriptionComponent implements OnInit, OnDestroy {
                 this.notification.success(successMsg);
             },
             error: (error: any) => {
-                this.sendError = getHttpErrorMessage(error, 'No se pudo emitir el documento');
+                this.sendError = getUserFacingErrorMessage(error, 'No se pudo emitir el documento');
             }
         });
     }

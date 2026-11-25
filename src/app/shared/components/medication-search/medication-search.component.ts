@@ -18,6 +18,7 @@ import { UiEmptyStateComponent } from '@shared/ui/empty-state.component';
 import { UiSearchBarComponent } from '@shared/ui/search-bar.component';
 import { UiSectionDividerComponent } from '@shared/ui/section-divider.component';
 import { UiCardComponent } from '@shared/ui/card.component';
+import { UiListItemComponent } from '@shared/ui/list-item.component';
 import { MedicationItemComponent } from '@shared/ui/medication-item.component';
 import { OsSearchComponent } from '@shared/components/os-search/os-search.component';
 import { FormFieldComponent } from '@shared/components/form-field/form-field.component';
@@ -47,6 +48,7 @@ function noWhitespaceValidator(): ValidatorFn {
         UiSearchBarComponent,
         UiSectionDividerComponent,
         UiCardComponent,
+        UiListItemComponent,
         MedicationItemComponent,
         OsSearchComponent,
         FormFieldComponent,
@@ -629,6 +631,14 @@ export class MedicationSearchComponent implements OnInit, OnDestroy, OnChanges {
 
     trackByMagistral(index: number, item: Insumo): string {
         return item._id || item.name || String(index);
+    }
+
+    magistralName(item: Insumo): string {
+        return item.name || item.nombre || item.insumo;
+    }
+
+    magistralMeta(item: Insumo): string {
+        return item.specification || item.description || 'Preparado magistral';
     }
 
     trackByFreqMed(index: number, item: FrequentMedication): string {

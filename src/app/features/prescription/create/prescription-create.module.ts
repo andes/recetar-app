@@ -28,6 +28,7 @@ import { PracticeFormComponent } from './pages/new-prescription/practice-form/pr
 import { OsSearchComponent } from '@shared/components/os-search/os-search.component';
 import { UiDateFieldComponent } from '@shared/ui/date-field.component';
 import { UiTabsComponent } from '@shared/ui/tabs.component';
+import { PatientDetailDialogComponent } from '@features/patients/components/patient-detail-dialog/patient-detail-dialog.component';
 
 @NgModule({
     declarations: [
@@ -64,6 +65,7 @@ import { UiTabsComponent } from '@shared/ui/tabs.component';
         OsSearchComponent,
         UiDateFieldComponent,
         UiTabsComponent,
+        PatientDetailDialogComponent,
     ]
 })
 export class PrescriptionCreateModule { }

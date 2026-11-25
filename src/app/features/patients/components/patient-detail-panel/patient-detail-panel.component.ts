@@ -1,13 +1,12 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output, booleanAttribute } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Patient } from '@interfaces/patients';
 import {
     UiAlertComponent,
     UiBadgeChipComponent,
     UiDetailPanelComponent,
+    UiDetailRowComponent,
     UiDetailSectionComponent,
-    UiEntityComponent,
-    UiPatientAvatarComponent,
 } from '@shared/ui';
 import { formatDni, formatName, getAge, toPascalCase } from '@utils/patient-format';
 import { isDefaultGenderForSex, patientGenderLabel } from '../../models/patient-gender';
@@ -22,13 +21,14 @@ import { isDefaultGenderForSex, patientGenderLabel } from '../../models/patient-
         UiAlertComponent,
         UiBadgeChipComponent,
         UiDetailPanelComponent,
+        UiDetailRowComponent,
         UiDetailSectionComponent,
-        UiEntityComponent,
-        UiPatientAvatarComponent,
     ]
 })
 export class PatientDetailPanelComponent {
     @Input({ required: true }) patient!: Patient;
+    @Input({ transform: booleanAttribute }) showHeader = true;
+    @Output() close = new EventEmitter<void>();
 
     get displayName(): string {
         return formatName(this.patient, true) || 'Sin nombre';

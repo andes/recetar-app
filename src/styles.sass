@@ -27,6 +27,8 @@
   --secondary-600: #{$secondary-600}
   --secondary-accent-light: #{$secondary-accent-light}
   --secondary-accent-dark: #{$secondary-accent-dark}
+  --secondary-solid: #{$secondary}
+  --secondary-solid-hover: #{$secondary-dark}
 
   // Highlight accent (Coral)
   --highlight: #{$highlight}
@@ -72,6 +74,7 @@
   --icon-muted: #{$icon-muted}
   --border-color: #{$border-color}
   --border-strong: #{$border-strong}
+  --border-translucent: #{$border-translucent}
   --hover-bg: #{$hover-bg}
   --footer-bg: #{$footer-bg}
 
@@ -97,7 +100,7 @@
   --chip-warning-bg: #{$chip-warning-bg}
   --chip-error-bg: #{$chip-error-bg}
   --chip-info-bg: #{$chip-info-bg}
-  --chip-secondary-bg: #{$secondary-200}
+  --chip-secondary-bg: #{$secondary-100}
   --chip-primary-bg: #{$primary-200}
 
   // Chip (badge) text
@@ -178,7 +181,7 @@
   --font-mono: #{$font-mono}
 
   // Focus ring
-  --focus-ring: 0 0 0 3px rgba(89, 89, 255, 0.15)
+  --focus-ring: 0 0 0 3px rgba(61, 47, 236, 0.15)
 
 // ---- Form elements ----
 form
@@ -478,8 +481,8 @@ strong
       --mat-button-filled-container-color: color-mix(in srgb, var(--success-text) 85%, black) !important
 
   &.mat-secondary
-    --mdc-filled-button-container-color: var(--secondary) !important
-    --mat-button-filled-container-color: var(--secondary) !important
+    --mdc-filled-button-container-color: var(--secondary-solid) !important
+    --mat-button-filled-container-color: var(--secondary-solid) !important
     --mdc-filled-button-label-text-color: #fff !important
     --mat-button-filled-label-text-color: #fff !important
     color: #fff !important
@@ -488,17 +491,17 @@ strong
       color: #fff !important
 
     &:hover
-      --mdc-filled-button-container-color: var(--secondary-dark) !important
-      --mat-button-filled-container-color: var(--secondary-dark) !important
+      --mdc-filled-button-container-color: var(--secondary-solid-hover) !important
+      --mat-button-filled-container-color: var(--secondary-solid-hover) !important
 
 .mat-mdc-unelevated-button.btn-secondary
-  --mdc-filled-button-container-color: var(--secondary)
-  --mat-button-filled-container-color: var(--secondary)
+  --mdc-filled-button-container-color: var(--secondary-solid)
+  --mat-button-filled-container-color: var(--secondary-solid)
   --mat-button-filled-label-text-color: #fff
 
   &:hover
-    --mdc-filled-button-container-color: var(--secondary-dark)
-    --mat-button-filled-container-color: var(--secondary-dark)
+    --mdc-filled-button-container-color: var(--secondary-solid-hover)
+    --mat-button-filled-container-color: var(--secondary-solid-hover)
 
 // ---- Raised (matButton="raised") ----
 .mat-mdc-raised-button
@@ -541,6 +544,30 @@ strong
   &:hover
     background: var(--icon-btn-hover)
 
+.mat-mdc-icon-button.mat-error
+  --mat-icon-button-icon-color: var(--error-fill)
+  color: var(--error-fill)
+
+  &:hover
+    background: var(--error-bg)
+    border-color: var(--error-fill)
+
+.mat-mdc-icon-button.mat-primary
+  --mat-icon-button-icon-color: #fff
+  color: #fff
+  background: var(--secondary-solid)
+
+  &:hover
+    background: var(--secondary-solid-hover)
+
+.mat-mdc-icon-button.mat-warn
+  --mat-icon-button-icon-color: var(--warning-fill)
+  color: var(--warning-fill)
+
+  &:hover
+    background: var(--warning-bg)
+    border-color: var(--warning-fill)
+
 // Block button
 .mat-mdc-button-base.block
   width: 100%
@@ -568,6 +595,7 @@ strong
     display: flex
     align-items: center
     gap: var(--space-1)
+    font-weight: 400
 
   &.success
     background-color: var(--chip-success-bg)
@@ -590,7 +618,7 @@ strong
     --mat-chip-label-text-color: var(--chip-secondary-text)
 
     &.dark
-      background-color: var(--secondary-500)
+      background-color: var(--secondary-solid)
 
       .mat-mdc-chip-action-label
         color: var(--text-primary-light)
@@ -601,6 +629,45 @@ strong
   &.primary
     background-color: var(--primary)
     --mat-chip-label-text-color: var(--text-primary-light)
+
+  // Ghost: fondo transparente + texto/punto/ícono con el color de la variante
+  &.ghost
+    --mat-chip-elevated-container-color: transparent
+    --mat-chip-label-text-color: var(--chip-neutral-text)
+    --badge-dot-color: var(--text-secondary)
+    --mat-chip-with-icon-icon-color: var(--text-secondary)
+    background-color: transparent
+    box-shadow: none
+
+    &.success
+      --mat-chip-label-text-color: var(--chip-success-text)
+      --badge-dot-color: var(--chip-success-text)
+      --mat-chip-with-icon-icon-color: var(--chip-success-text)
+
+    &.warning
+      --mat-chip-label-text-color: var(--chip-warning-text)
+      --badge-dot-color: var(--warning-fill)
+      --mat-chip-with-icon-icon-color: var(--warning-fill)
+
+    &.error
+      --mat-chip-label-text-color: var(--chip-error-text)
+      --badge-dot-color: var(--error-fill)
+      --mat-chip-with-icon-icon-color: var(--error-fill)
+
+    &.info
+      --mat-chip-label-text-color: var(--chip-info-text)
+      --badge-dot-color: var(--chip-info-text)
+      --mat-chip-with-icon-icon-color: var(--chip-info-text)
+
+    &.secondary
+      --mat-chip-label-text-color: var(--chip-secondary-text)
+      --badge-dot-color: var(--chip-secondary-text)
+      --mat-chip-with-icon-icon-color: var(--chip-secondary-text)
+
+    &.primary
+      --mat-chip-label-text-color: var(--text-primary)
+      --badge-dot-color: var(--text-primary)
+      --mat-chip-with-icon-icon-color: var(--text-primary)
 
 // Small chip variant
 .mat-mdc-chip.sm
@@ -677,6 +744,7 @@ strong
   --icon-muted: #{$icon-muted-dark}
   --border-color: #{$border-color-dark}
   --border-strong: #{$border-strong-dark}
+  --border-translucent: #{$border-translucent-dark}
   --hover-bg: #{$hover-bg-dark}
   --footer-bg: #{$footer-bg-dark}
 
@@ -698,6 +766,12 @@ strong
   --primary-100: #{$primary-100-dark}
   --primary-200: #{$primary-200-dark}
   --secondary-50: #{$secondary-50-dark}
+  --secondary-100: #{$secondary-100-dark}
+  // Acento legible sobre superficies oscuras; los fondos sólidos usan --secondary-solid
+  --secondary: #{$secondary-light}
+  --secondary-500: #{$secondary-light}
+  --secondary-600: #{$secondary-300}
+  --secondary-solid-hover: #5a4eef
 
   // Tipo de medicamento / documento
   --cert-bg: #{$cert-bg-dark}
@@ -734,8 +808,6 @@ strong
   --shadow-sm: #{$shadow-sm-dark}
   --shadow-lg: #{$shadow-lg-dark}
 
-  --secondary-100: #1e1e4a
-
   --highlight-light: #831843
 
   // Highlight series — fondos suaves (dark)
@@ -752,7 +824,7 @@ strong
   --icon-btn-bg: #{$icon-btn-bg-dark}
   --icon-btn-hover: #{$icon-btn-hover-dark}
 
-  --focus-ring: 0 0 0 3px rgba(138, 138, 255, 0.28)
+  --focus-ring: 0 0 0 3px rgba(158, 151, 245, 0.28)
 
   // Role identity (mismos valores que en modo claro)
   --role-admin: #{$role-admin}
@@ -852,8 +924,8 @@ body
 
 .mono
   font-family: var(--font-mono)
+  font-size: 0.95em
   line-height: normal
-  font-size: inherit
 
 .form-field
   flex: 1
@@ -1027,7 +1099,7 @@ body.mat-typography
   // Nombre de entidad (paciente, medicamento, profesional): negrita y algo
   // más grande que el texto de body. Regla global única.
   .text-subtitle
-    font-size: 0.9375rem
+    font-size: 0.85rem
     font-weight: 600
     line-height: 1.3
 
@@ -1041,6 +1113,29 @@ body.mat-typography
     font-size: 0.75rem
     line-height: 1.4
     color: var(--text-secondary)
+
+  // La tipografía mono queda un poco más chica desde text-sm hacia arriba.
+  // text-xs, text-caption y text-label conservan su tamaño asignado.
+  .text-sm.mono
+    font-size: 0.78rem
+
+  .text-base.mono
+    font-size: 0.84rem
+
+  .text-value.mono
+    font-size: 0.78rem
+
+  .text-subtitle.mono
+    font-size: 0.90rem
+
+  .text-lg.mono
+    font-size: 1.14rem
+
+  .text-xl.mono
+    font-size: 1.42rem
+
+  .text-2xl.mono
+    font-size: 1.66rem
 
   .text-lg
     font-size: 1.2rem
@@ -1165,6 +1260,11 @@ body.mat-typography
 
 .dialog-lg
   max-width: 720px !important
+
+.dialog-flush
+  .mat-mdc-dialog-surface,
+  .mdc-dialog__surface
+    padding: 0
 
 // ---- Confirm dialog ----
 .confirm-dialog-panel

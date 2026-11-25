@@ -3,8 +3,10 @@ import { Prescriptions } from '@interfaces/prescriptions';
 import AndesPrescriptions from '@interfaces/andesPrescriptions';
 import { Certificate } from '@interfaces/certificate';
 import { Practice } from '@interfaces/practices';
+import { formatTipoInsumo } from '@services/stock.service';
 import type { Insumo } from '@services/stock.service';
 import { getStatusVariant, getStatusLabel } from '@shared/utils/status.utils';
+import { formatDni } from '@utils/patient-format';
 import {
     getCertificateStatus,
     getCertificateStatusLabel,
@@ -15,6 +17,12 @@ import {
 
 export type DocumentItemType = 'receta' | 'certificados' | 'practicas' | 'insumos';
 export type DocumentItemData = Prescriptions | AndesPrescriptions | Certificate | Practice | Insumo;
+
+interface DocumentMetaItem {
+    value: string;
+    date?: Date;
+    titlecase?: boolean;
+}
 
 @Component({
     selector: 'app-document-item',
@@ -71,46 +79,38 @@ export class DocumentItemComponent {
     get title(): string {
         const andes = this.andes;
         if (andes) { return andes.medicamento?.concepto?.term || ''; }
-        if (this.local) { return this.local.supplies?.map((s) => s.supply?.name || '').join(', ') || ''; }
+        if (this.local) {
+            return this.local.supplies?.find((s) => s.supply?.name)?.supply?.name || '';
+        }
         if (this.certificate) { return this.certificate.certificate || ''; }
         if (this.practice) { return this.practice.practice || ''; }
-        if (this.insumo) { return this.insumo.name || this.insumo.insumo || this.insumo.supply || ''; }
-        return '';
-    }
-
-    get subtitle(): string {
-        if (this.certificate) {
-            const days = this.certificate.cantDias;
-            return days ? `${days} día(s)` : '';
+        if (this.insumo) {
+            return this.insumo.name || this.insumo.nombre || this.insumo.insumo || this.insumo.supply || '';
         }
-        if (this.practice) { return this.practice.diagnostic || ''; }
-        if (this.insumo) { return this.insumo.tipo || this.insumo.type || ''; }
         return '';
-    }
-
-    get medicationDetail(): string {
-        const andes = this.andes;
-        if (andes) { return andes.medicamento?.concepto?.fsn || ''; }
-        const first = this.local?.supplies?.[0];
-        const supply = first?.supply as unknown as Record<string, unknown> | undefined;
-        if (!supply) { return ''; }
-        const parts: string[] = [];
-        const activePrinciple = (supply['activePrinciple'] as string) || (supply['droga_descrip'] as string) || '';
-        const firstPres = (supply['firstPresentation'] as string) || first?.quantityPresentation || '';
-        const power = (supply['power'] as string) || '';
-        const unity = (supply['unity'] as string) || '';
-        if (activePrinciple) { parts.push(String(activePrinciple)); }
-        if (firstPres) { parts.push(String(firstPres)); }
-        if (power) { parts.push(`${power}${unity || ''}`); }
-        return parts.join(' · ');
     }
 
     get medicineType(): 'duplicado' | 'triplicado' | null {
+        const andes = this.andes;
+        if (andes) {
+            const tipo = andes.medicamento?.tipoReceta;
+            if (tipo === 'triplicado') { return 'triplicado'; }
+            if (tipo === 'duplicado') { return 'duplicado'; }
+            return null;
+        }
+
         const supplies = this.local?.supplies;
         if (!supplies) { return null; }
         if (supplies.some((s) => s.triplicate)) { return 'triplicado'; }
         if (supplies.some((s) => s.duplicate)) { return 'duplicado'; }
         return null;
+    }
+
+    get medicineTypeVariant(): 'warning' | 'error' | 'neutral' {
+        if (this.medicineType === 'triplicado') {
+            return this.statusVariant === 'error' ? 'neutral' : 'error';
+        }
+        return this.statusVariant === 'warning' ? 'neutral' : 'warning';
     }
 
     get treatmentLabel(): string {
@@ -139,6 +139,68 @@ export class DocumentItemComponent {
         if (this.local) { return this.local.patient?.dni || ''; }
         const doc = (this.certificate || this.practice) as Certificate | Practice | null;
         return doc?.patient?.dni || '';
+    }
+
+    get patientDniLabel(): string {
+        return this.patientDni ? `DNI ${formatDni(this.patientDni)}` : '';
+    }
+
+    get originLabel(): string {
+        if (this.type !== 'receta') { return ''; }
+        return this.isAndesPrescription ? 'Andes' : 'RecetAR';
+    }
+
+    get suppliesCount(): number {
+        const andes = this.andes;
+        if (andes) { return andes.medicamento?.cantEnvases || 1; }
+        return this.local?.supplies?.length || 0;
+    }
+
+    get dateLabelPrefix(): string {
+        switch (this.type) {
+            case 'receta': return 'Receta';
+            case 'certificados': return 'Creado';
+            case 'insumos': return 'Alta';
+            default: return '';
+        }
+    }
+
+    get practiceDiagnostic(): string {
+        return this.practice?.diagnostic || '';
+    }
+
+    get insumoTypeLabel(): string {
+        const insumo = this.insumo;
+        return insumo ? formatTipoInsumo(insumo.tipo || insumo.type) : '';
+    }
+
+    get insumoTypeVariant(): 'info' | 'secondary' {
+        return this.statusVariant === 'info' ? 'secondary' : 'info';
+    }
+
+    get insumoSpecification(): string {
+        const insumo = this.insumo;
+        return insumo?.specification || insumo?.description || '';
+    }
+
+    get insumoCode(): string {
+        const insumo = this.insumo;
+        if (!insumo) { return ''; }
+        const code = insumo.codigo?.[0]?.valor || insumo.code?.[0]?.value || '';
+        return code ? `Código ${code}` : '';
+    }
+
+    get requiresSpecification(): boolean {
+        const insumo = this.insumo;
+        return !!(insumo?.requiereEspecificacion || insumo?.requiresSpecification);
+    }
+
+    get requiresSpecificationVariant(): 'warning' | 'neutral' {
+        return this.statusVariant === 'warning' ? 'neutral' : 'warning';
+    }
+
+    get hasActions(): boolean {
+        return this.canPrint || this.canAnulate || this.canRemove;
     }
 
     get hasPatient(): boolean {
@@ -180,6 +242,45 @@ export class DocumentItemComponent {
         return null;
     }
 
+    get metaItems(): DocumentMetaItem[] {
+        const items: DocumentMetaItem[] = [];
+
+        if (this.type === 'insumos') {
+            if (this.insumoCode) { items.push({ value: this.insumoCode }); }
+            if (this.insumoSpecification) { items.push({ value: this.insumoSpecification }); }
+            if (this.date) { items.push({ value: this.dateLabelPrefix, date: this.date }); }
+            return items;
+        }
+
+        if (this.hasPatient) {
+            if (this.patientFullName) {
+                items.push({ value: this.patientFullName, titlecase: true });
+            }
+            if (this.patientDniLabel) {
+                items.push({ value: this.patientDniLabel });
+            }
+        }
+
+        if (this.date) {
+            items.push({ value: this.dateLabelPrefix, date: this.date });
+        }
+
+        if (this.type === 'receta') {
+            if (this.suppliesCount > 1) {
+                items.push({ value: `${this.suppliesCount} productos` });
+            }
+            if (this.originLabel) {
+                items.push({ value: this.originLabel });
+            }
+        }
+
+        if (this.type === 'practicas' && this.practiceDiagnostic) {
+            items.push({ value: this.practiceDiagnostic, titlecase: true });
+        }
+
+        return items;
+    }
+
     get canPrint(): boolean {
         return this.type === 'receta' || this.type === 'certificados' || this.type === 'practicas';
     }
@@ -190,6 +291,10 @@ export class DocumentItemComponent {
 
     get canAnulate(): boolean {
         return this.type === 'certificados' && !this.certificate?.anulateDate;
+    }
+
+    trackByMeta(index: number, item: DocumentMetaItem): string {
+        return `${index}-${item.value}-${item.date ? item.date.getTime() : ''}`;
     }
 
     onSelect(): void {

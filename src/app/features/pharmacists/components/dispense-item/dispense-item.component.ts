@@ -3,7 +3,21 @@ import { MixedPrescription } from '../../services/dispense.service';
 import { isAndesPrescription } from '../../services/prescription-source.util';
 import { Prescriptions } from '@interfaces/prescriptions';
 import AndesPrescriptions from '@interfaces/andesPrescriptions';
+import { BadgeChipVariant } from '@shared/ui/badge-chip.component';
 import { needsPublicationWarning, PUBLICATION_WARNING } from '@shared/utils/publication.util';
+import { getStatusLabel, getStatusVariant } from '@shared/utils/status.utils';
+import { formatDni } from '@utils/patient-format';
+
+interface DispenseBadge {
+    label: string;
+    variant: BadgeChipVariant;
+}
+
+interface DispenseMetaItem {
+    value: string;
+    date?: Date;
+    titlecase?: boolean;
+}
 
 @Component({
     selector: 'app-dispense-item',
@@ -35,10 +49,6 @@ export class DispenseItemComponent {
         return this.isAndesItem ? null : (this.prescription as Prescriptions);
     }
 
-    get sourceLabel(): string {
-        return this.isAndesItem ? 'Andes' : 'RecetAR';
-    }
-
     get medicineName(): string {
         const andes = this.andes;
         if (andes) {
@@ -48,6 +58,14 @@ export class DispenseItemComponent {
     }
 
     get medicineType(): 'duplicado' | 'triplicado' | null {
+        const andes = this.andes;
+        if (andes) {
+            const tipo = andes.medicamento?.tipoReceta;
+            if (tipo === 'triplicado') { return 'triplicado'; }
+            if (tipo === 'duplicado') { return 'duplicado'; }
+            return null;
+        }
+
         const supplies = this.local?.supplies;
         if (!supplies) {
             return null;
@@ -59,6 +77,48 @@ export class DispenseItemComponent {
             return 'duplicado';
         }
         return null;
+    }
+
+    get badges(): DispenseBadge[] {
+        const badges: DispenseBadge[] = [];
+        const used: BadgeChipVariant[] = [];
+
+        if (this.status) {
+            const variant = getStatusVariant(this.status);
+            badges.push({ label: getStatusLabel(this.status), variant });
+            used.push(variant);
+        }
+
+        if (this.medicineType) {
+            const preferred: BadgeChipVariant = this.medicineType === 'triplicado' ? 'error' : 'warning';
+            const variant = this.distinctVariant(preferred, used);
+            badges.push({
+                label: this.medicineType === 'triplicado' ? 'Triplicado' : 'Duplicado',
+                variant,
+            });
+            used.push(variant);
+        }
+
+        if (this.isPending && this.daysToExpire !== null && this.daysToExpire < 10) {
+            const preferred: BadgeChipVariant = this.daysToExpire < 5 ? 'error' : 'warning';
+            const variant = this.distinctVariant(preferred, used);
+            const days = this.daysToExpire;
+            badges.push({
+                label: `Vence en ${days} ${days === 1 ? 'día' : 'días'}`,
+                variant,
+            });
+            used.push(variant);
+        }
+
+        return badges;
+    }
+
+    private distinctVariant(preferred: BadgeChipVariant, used: BadgeChipVariant[]): BadgeChipVariant {
+        if (!used.includes(preferred)) {
+            return preferred;
+        }
+        const fallbacks: BadgeChipVariant[] = ['neutral', 'info', 'secondary', 'warning', 'error'];
+        return fallbacks.find((variant) => !used.includes(variant)) || 'neutral';
     }
 
     get publicationWarning(): string {
@@ -86,6 +146,10 @@ export class DispenseItemComponent {
         return andes
             ? andes.paciente?.documento || ''
             : this.local?.patient?.dni || '';
+    }
+
+    get patientDniLabel(): string {
+        return this.patientDni ? `DNI ${formatDni(this.patientDni)}` : '';
     }
 
     get professionalName(): string {
@@ -196,6 +260,41 @@ export class DispenseItemComponent {
         return andes
             ? String(andes.estadoDispensaActual?.fecha || '')
             : String(this.local?.dispensedAt || '');
+    }
+
+    get dispensedAtDate(): Date | null {
+        if (!this.dispensedAt) { return null; }
+        const date = new Date(this.dispensedAt);
+        return isNaN(date.getTime()) ? null : date;
+    }
+
+    get metaItems(): DispenseMetaItem[] {
+        const items: DispenseMetaItem[] = [];
+
+        if (this.patientFullName) {
+            items.push({ value: this.patientFullName, titlecase: true });
+        }
+        if (this.patientDniLabel) {
+            items.push({ value: this.patientDniLabel });
+        }
+        if (this.creationDate) {
+            items.push({ value: 'Receta', date: this.creationDate });
+        }
+        if (this.isDispensed && this.dispensedAtDate) {
+            items.push({ value: 'Dispensada', date: this.dispensedAtDate });
+        } else if (this.expirationDate) {
+            items.push({ value: 'Vence', date: this.expirationDate });
+        }
+
+        return items;
+    }
+
+    trackByBadge(index: number, badge: DispenseBadge): string {
+        return `${index}-${badge.label}-${badge.variant}`;
+    }
+
+    trackByMeta(index: number, item: DispenseMetaItem): string {
+        return `${index}-${item.value}-${item.date ? item.date.getTime() : ''}`;
     }
 
     get undoDisabled(): boolean {

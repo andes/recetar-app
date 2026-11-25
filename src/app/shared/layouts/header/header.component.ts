@@ -6,13 +6,13 @@ import { takeUntil } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { TitleCasePipe } from '@angular/common';
 import { FlexLayoutModule } from '@angular/flex-layout';
-import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ThemeService } from '@shared/services/theme.service';
 import { BreakpointService } from '@shared/services/breakpoint.service';
 import { ProfileService } from '@features/profile/services/profile.service';
-import { UiUserMenuComponent, UiAvatarComponent, UiIconComponent } from '@shared/ui';
+import { UiUserMenuComponent, UiIconComponent } from '@shared/ui';
 import { User } from '@interfaces/users';
 
 @Component({
@@ -25,11 +25,10 @@ import { User } from '@interfaces/users';
         TitleCasePipe,
         RouterModule,
     FlexLayoutModule,
-    MatToolbarModule,
+    MatCardModule,
     MatButtonModule,
     MatTooltipModule,
     UiUserMenuComponent,
-    UiAvatarComponent,
     UiIconComponent
   ]
 })

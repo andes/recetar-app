@@ -194,15 +194,6 @@ export class DocumentsHomeComponent implements OnInit, OnDestroy {
         }
     }
 
-    get drawerTitle(): string {
-        switch (this.selectedType) {
-            case 'certificados': return 'Detalle de certificado';
-            case 'practicas': return 'Detalle de práctica';
-            case 'insumos': return 'Detalle de insumo';
-            default: return 'Detalle de receta';
-        }
-    }
-
     isLoading(): boolean {
         return this.loadingPrescriptions || this.loadingCertificates || this.loadingPractices || this.loadingSupplies;
     }

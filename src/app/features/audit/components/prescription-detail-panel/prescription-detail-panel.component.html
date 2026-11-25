@@ -1,17 +1,21 @@
-<ui-detail-panel *ngIf="prescription; else empty">
+<ui-detail-panel *ngIf="prescription; else empty" kicker="Receta" [title]="headerTitle | titlecase"
+    (close)="close.emit()">
 
-    <ui-badge-chip detailHeader [status]="prescription.status" [dot]="true"></ui-badge-chip>
-    <ui-badge-chip detailHeader variant="info">
-        <strong class="mono text-sm">Receta: {{ prescription.date | date: "dd MMM yyyy" }}</strong>
-    </ui-badge-chip>
+    <div detailTags>
+        <ui-badge-chip ghost [status]="prescription.status"></ui-badge-chip>
+        <ui-badge-chip ghost variant="error" *ngIf="medicineType === 'triplicado'">Triplicado</ui-badge-chip>
+        <ui-badge-chip ghost variant="warning" *ngIf="medicineType === 'duplicado'">Duplicado</ui-badge-chip>
+    </div>
 
     <ui-detail-section label="Productos">
-        <div class="supply-row" *ngFor="let item of supplies">
-            <div class="supply-main">
-                <strong class="text-value">{{ item.supply?.name | titlecase }}</strong>
-                <small *ngIf="item.quantityPresentation">&middot; {{ item.quantityPresentation }}</small>
+        <div class="supply-list">
+            <div class="supply-row" *ngFor="let item of supplies">
+                <div class="supply-main">
+                    <strong class="text-value">{{ item.supply?.name | titlecase }}</strong>
+                    <small *ngIf="getSupplyDetail(item)">{{ getSupplyDetail(item) | capitalize }}</small>
+                </div>
+                <ui-badge-chip variant="neutral" class="supply-qty">{{ item.quantity }}</ui-badge-chip>
             </div>
-            <ui-badge-chip variant="neutral" class="supply-qty">{{ item.quantity }}</ui-badge-chip>
         </div>
     </ui-detail-section>
 
@@ -22,15 +26,10 @@
                 DNI {{ patientDni }}<ng-container *ngIf="patientSex"> &middot; {{ patientSex }}</ng-container>
             </small>
         </ui-entity>
-        <div class="p-fields" *ngIf="patientObraSocial || patientAfiliado">
-            <div class="data-field" *ngIf="patientObraSocial">
-                <span class="text-label">Obra social</span>
-                <strong class="text-value">{{ patientObraSocial | titlecase }}</strong>
-            </div>
-            <div class="data-field" *ngIf="patientAfiliado">
-                <span class="text-label">Nº afiliado</span>
-                <strong class="text-value">{{ patientAfiliado }}</strong>
-            </div>
+        <div class="detail-list" *ngIf="patientObraSocial || patientAfiliado">
+            <ui-detail-row label="Obra social" [value]="patientObraSocial | titlecase"
+                *ngIf="patientObraSocial" />
+            <ui-detail-row label="Nº afiliado" [value]="patientAfiliado" *ngIf="patientAfiliado" />
         </div>
     </ui-detail-section>
 
@@ -42,24 +41,32 @@
         <p class="text-sm">{{ observation | capitalize }}</p>
     </ui-detail-section>
 
+    <ui-detail-section label="Dispensación" *ngIf="isDispensed">
+        <ui-entity icon="check_circle" variant="success">
+            <strong entityName class="text-value">{{ dispensedAt | date: "dd/MM/yyyy HH:mm" }}</strong>
+            <small entityMeta class="text-xs text-secondary" *ngIf="dispensedByName">{{ dispensedByName | titlecase }}</small>
+            <small entityMeta class="text-xs text-secondary mono" *ngIf="getDispenserCuil()">CUIL {{ getDispenserCuil() }}</small>
+        </ui-entity>
+    </ui-detail-section>
+
+    <ui-detail-section label="Detalles del documento">
+        <div class="detail-list">
+            <ui-detail-row label="Fecha de receta"
+                [value]="prescriptionDate ? (prescriptionDate | date: 'd MMM yyyy') : '—'" />
+            <ui-detail-row label="Tipo de receta" [value]="medicineType | titlecase" *ngIf="medicineType" />
+        </div>
+    </ui-detail-section>
+
     <ui-detail-section label="Profesional">
-        <ui-entity icon="stethoscope">
+        <ui-entity icon="stethoscope" variant="primary">
             <strong entityName class="text-value">{{ professionalName | titlecase }}</strong>
             <small entityMeta class="text-xs text-secondary">Matrícula {{ professionalEnrollment || "—" }}</small>
         </ui-entity>
     </ui-detail-section>
 
     <ui-detail-section label="Organización" *ngIf="organization">
-        <ui-entity icon="apartment">
+        <ui-entity icon="apartment" variant="primary">
             <strong entityName class="text-value">{{ organization | titlecase }}</strong>
-        </ui-entity>
-    </ui-detail-section>
-
-    <ui-detail-section label="Dispensación" *ngIf="isDispensed">
-        <ui-entity icon="check_circle" variant="success">
-            <strong entityName class="text-value">{{ dispensedAt | date: "dd/MM/yyyy HH:mm" }}</strong>
-            <small entityMeta class="text-xs text-secondary" *ngIf="dispensedByName">{{ dispensedByName | titlecase }}</small>
-            <small entityMeta class="text-xs text-secondary mono" *ngIf="getDispenserCuil()">CUIL {{ getDispenserCuil() }}</small>
         </ui-entity>
     </ui-detail-section>
 

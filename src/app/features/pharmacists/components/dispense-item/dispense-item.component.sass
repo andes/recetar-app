@@ -1,24 +1,35 @@
-@use 'styles/variables' as *
-
-.dispense-item
-    &.dispensed h3
-        color: var(--success-text)
-
-    &.expired h3
-        text-decoration: line-through
-
-.rx-head
-    display: flex
-    align-items: center
-    gap: var(--space-2)
-    min-width: 0
-
-.rx-title
-    flex: 1
-    min-width: 0
+.dispense-actions
     display: flex
     flex-direction: column
-    gap: 2px
+    align-items: flex-end
+    gap: var(--space-1)
+    width: 100%
 
-    h3
-        margin-bottom: 0
+.dispense-action-row
+    display: flex
+    flex-direction: row
+    align-items: center
+    justify-content: flex-end
+    gap: var(--space-1)
+
+.undo-btn-wrap
+    display: inline-flex
+
+.title-two-lines
+    display: -webkit-box
+    -webkit-line-clamp: 2
+    -webkit-box-orient: vertical
+    overflow: hidden
+    white-space: normal
+
+.title-dispensed
+    color: var(--success-text)
+
+.title-expired
+    text-decoration: line-through
+
+.publication-warning
+    display: flex
+    align-items: center
+    gap: var(--space-1)
+    min-width: 0

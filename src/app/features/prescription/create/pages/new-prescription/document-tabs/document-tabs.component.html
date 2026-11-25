@@ -1,58 +1,64 @@
-<ng-template #prescriptionExpanded let-p>
-    <div class="rx-detail text-base">
-        <div class="rx-detail-row">
-            <label class="rx-detail-label">Medicamento</label>
-            <span class="rx-detail-value  rx-detail-name">{{ getPrescriptionMedName(p) | titlecase
-                }}</span>
-        </div>
-        <div class="rx-detail-row" *ngIf="getRxTipoReceta(p)">
-            <label class="rx-detail-label">Tipo</label>
-            <span class="rx-detail-value ">{{ getRxTipoReceta(p) }}</span>
-        </div>
-        <div class="rx-detail-row row-cols row-cols-3">
-            <div class="col">
-                <label class="rx-detail-label">Presentación</label>
-                <span class="rx-detail-value" [class.rx-detail-muted]="!getRxPresentation(p)">
-                    {{ getRxPresentation(p) || '—' }}
-                </span>
+<ng-template #prescriptionExpanded let-entry>
+    <div class="rx-history-detail">
+        <div class="rx-history-detail-card">
+            <div class="rx-history-detail-grid">
+                <div class="data-field rx-history-field">
+                    <span class="text-label">Presentación</span>
+                    <span class="text-value" [class.rx-history-muted]="!getRxPresentation(entry.base)">
+                        {{ getRxPresentation(entry.base) || '—' }}
+                    </span>
+                </div>
+                <div class="data-field rx-history-field">
+                    <span class="text-label">Cantidad</span>
+                    <span class="text-value mono">{{ getRxQuantity(entry.base) }}</span>
+                </div>
+                <div class="data-field rx-history-field">
+                    <span class="text-label">Código</span>
+                    <span class="text-value mono" [class.rx-history-muted]="!getRxCode(entry.base)">
+                        {{ getRxCode(entry.base) || '—' }}
+                    </span>
+                </div>
+                <div class="data-field rx-history-field rx-history-field-full" *ngIf="getRxTipoReceta(entry.base)">
+                    <span class="text-label">Tipo de receta</span>
+                    <span class="text-value">{{ getRxTipoReceta(entry.base) }}</span>
+                </div>
             </div>
-            <div class="col">
-                <label class="rx-detail-label">Cantidad</label>
-                <span class="rx-detail-value mono">{{ getRxQuantity(p) }}</span>
-            </div>
-            <div class="col">
-                <label class="rx-detail-label">Código</label>
-                <small class="rx-detail-value mono" [class.rx-detail-muted]="!getRxCode(p)">
-                    {{ getRxCode(p) || '—' }}
-                </small>
-            </div>
-        </div>
-        <div class="rx-detail-row">
-            <label class="rx-detail-label">Diagnóstico</label>
-            <span class="rx-detail-value  rx-detail-text" [class.rx-detail-muted]="!getRxDiagnostic(p)">
-                {{ getRxDiagnostic(p) || 'Sin diagnóstico' }}
-            </span>
-        </div>
-        <div class="rx-detail-row">
-            <label class="rx-detail-label">Indicaciones</label>
-            <span class="rx-detail-value  rx-detail-text" [class.rx-detail-muted]="!getRxIndications(p)">
-                {{ getRxIndications(p) || 'Sin indicaciones' }}
-            </span>
-        </div>
-    </div>
-</ng-template>
 
-<ng-template #treatmentRecetas let-entry>
-    <div class="rx-treatment-recetas">
-        <label class="rx-detail-label">Recetas del tratamiento</label>
-        <div class="rx-treatment-receta" *ngFor="let r of entry.recetas">
-            <span class="rx-treatment-receta-date text-caption">{{ r.date | date:'dd/MM/yyyy' }}</span>
-            <span class="rx-treatment-receta-dispensed text-caption" *ngIf="r.dispensedAt">
-                Dispensada el {{ r.dispensedAt | date:'dd/MM/yyyy' }}
-            </span>
-            <span class="rx-treatment-receta-status">
-                <ui-badge-chip [status]="r.status"></ui-badge-chip>
-            </span>
+            <div class="rx-history-divider"></div>
+
+            <div class="rx-history-detail-grid rx-history-detail-grid--two">
+                <div class="data-field rx-history-field">
+                    <span class="text-label">Diagnóstico</span>
+                    <span class="text-value" [class.rx-history-muted]="!getRxDiagnostic(entry.base)">
+                        {{ getRxDiagnostic(entry.base) || 'Sin diagnóstico' }}
+                    </span>
+                </div>
+                <div class="data-field rx-history-field">
+                    <span class="text-label">Indicaciones</span>
+                    <span class="text-value" [class.rx-history-muted]="!getRxIndications(entry.base)">
+                        {{ getRxIndications(entry.base) || 'Sin indicaciones' }}
+                    </span>
+                </div>
+            </div>
+
+            <ng-container *ngIf="entry.isGroup">
+                <div class="rx-history-divider"></div>
+                <div class="rx-history-treatment">
+                    <span class="text-label">Recetas del tratamiento</span>
+                    <div class="rx-history-treatment-list">
+                        <div class="rx-history-treatment-row" *ngFor="let r of entry.recetas">
+                            <span class="rx-history-treatment-date text-caption mono">{{ r.date | date:'dd/MM/yyyy'
+                                }}</span>
+                            <small class="rx-history-treatment-note text-caption text-secondary" *ngIf="r.dispensedAt">
+                                Dispensada el {{ r.dispensedAt | date:'dd/MM/yyyy' }}
+                            </small>
+                            <span class="rx-history-treatment-status">
+                                <ui-badge-chip ghost [status]="r.status"></ui-badge-chip>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
         </div>
     </div>
 </ng-template>
@@ -84,7 +90,7 @@
         <div class="rx-detail-row" *ngIf="c.status">
             <label class="rx-detail-label">Estado</label>
             <span class="rx-detail-value">
-                <ui-badge-chip [status]="c.status"></ui-badge-chip>
+                <ui-badge-chip ghost [status]="c.status"></ui-badge-chip>
             </span>
         </div>
         <div class="rx-detail-row" *ngIf="isCertificateAnulated(c)">
@@ -116,7 +122,7 @@
             <div class="col">
                 <label class="rx-detail-label">Estado</label>
                 <span class="rx-detail-value">
-                    <ui-badge-chip [status]="p.status"></ui-badge-chip>
+                    <ui-badge-chip ghost [status]="p.status"></ui-badge-chip>
                 </span>
             </div>
         </div>
@@ -139,21 +145,11 @@
 
     <ng-container *ngIf="!isLoading">
 
-        <div class="draft-toolbar" *ngIf="activeType === 'prescription'">
-            <div class="draft-toolbar-left">
-                <h3 class="text-base">Receta en construcción</h3>
-                <p class="text-sm">Editá cantidades o quitá medicamentos antes de emitir.</p>
-            </div>
-            <button matButton="tonal"(click)="createDocument.emit('prescription')">
-                <mat-icon>add</mat-icon>
-                Medicamento
-            </button>
-        </div>
-
         <div class="draft-toolbar" *ngIf="activeType === 'certificate'">
             <div class="draft-toolbar-left">
                 <h3 class="text-base">Certificado en construcción</h3>
-                <p class="text-sm">{{ draftCertificate ? 'Editá los datos o quitá el certificado antes de emitir.' : 'Completá los datos
+                <p class="text-sm">{{ draftCertificate ? 'Editá los datos o quitá el certificado antes de emitir.' :
+                    'Completá los datos
                     del certificado antes de emitir.' }}</p>
             </div>
             <button matButton="tonal"
@@ -166,11 +162,11 @@
         <div class="draft-toolbar" *ngIf="activeType === 'practice'">
             <div class="draft-toolbar-left">
                 <h3 class="text-base">Práctica en construcción</h3>
-                <p class="text-sm">{{ draftPractice ? 'Editá los datos o quitá la práctica antes de emitir.' : 'Completá los datos de la
+                <p class="text-sm">{{ draftPractice ? 'Editá los datos o quitá la práctica antes de emitir.' : 'Completá
+                    los datos de la
                     práctica antes de emitir.' }}</p>
             </div>
-            <button matButton="tonal"
-                (click)="draftPractice ? editPractice.emit() : createDocument.emit('practice')">
+            <button matButton="tonal" (click)="draftPractice ? editPractice.emit() : createDocument.emit('practice')">
                 <mat-icon>{{ draftPractice ? 'edit' : 'add' }}</mat-icon>
                 {{ draftPractice ? 'Editar práctica' : 'Práctica' }}
             </button>
@@ -179,152 +175,216 @@
         <!-- ==================== PRESCRIPTIONS ==================== -->
         <div class="history-list" *ngIf="activeType === 'prescription'">
 
-            <div class="draft-list" *ngIf="draftMedications.length > 0">
-                <ui-draft-tag hint="Aun no fue firmado ni enviado al paciente."></ui-draft-tag>
-                <div class="draft-errors" *ngIf="hasDraftMedicationErrors">
-                    <ng-container *ngFor="let med of draftMedications">
-                        <ui-alert *ngIf="med.sendError" variant="error" [fullwidth]="true">
-                            <strong>{{ (med.supply?.nombre || med.magistral?.nombre || 'Medicamento') | titlecase }}:</strong>
-                            {{ med.sendError }}
-                        </ui-alert>
-                    </ng-container>
-                </div>
-                <ng-container *ngFor="let med of draftMedications; let i = index">
-                    <div class="history-item draft-item">
-                        <div class="draft-main">
-                            <ui-med-avatar />
-                            <div class="item-body">
-
-                                <div class="item-title text-sm">
-                                    {{ (med.supply?.nombre || med.magistral?.nombre || 'Medicamento') | titlecase }}
-                                </div>
-                                <div class="item-meta item-meta-gap"
-                                    *ngIf="med.type === 'magistral' || med.supply?.presentacion">
-                                    <small class="item-meta-text text-secondary">{{ med.type === 'magistral' ?
-                                        'Magistral' :
-                                        med.supply?.presentacion }}</small>
-                                </div>
-
-                            </div>
-                            <div class="draft-treatment">
-                                <ui-badge-chip *ngIf="med.duplicate" variant="warning">Duplicado</ui-badge-chip>
-                                <ui-badge-chip *ngIf="med.triplicate" variant="error">Triplicado</ui-badge-chip>
-                                <ui-badge-chip *ngIf="med.tratamientoProlongado" variant="info">Tratamiento {{
-                                    med.tratamientoProlongado }}
-                                    meses</ui-badge-chip>
-                            </div>
+            <ui-card variant="secondary" [bordered]="true" [stretch]="true" class="rx-draft-focus">
+                <ui-card [bordered]="true" [flush]="true" class="rx-draft-sheet">
+                    <div class="rx-draft-head">
+                        <div class="rx-draft-heading">
+                            <h3 class="rx-draft-title text-base"><strong>Receta en construcción</strong></h3>
+                            <p class="rx-draft-legend text-sm text-secondary">Editá cantidades o quitá medicamentos
+                                antes de emitir.</p>
                         </div>
-                        <div class="draft-description">
-                            <div class="item-meta item-meta-single" *ngIf="med.diagnostic">
-                                <span class="item-meta-label text-caption">Diagnóstico:</span>
-                                <span class="item-meta-text text-secondary text-caption">{{ med.diagnostic | titlecase
-                                    }}</span>
-                            </div>
-                            <div class="item-meta item-meta-single" *ngIf="med.indication">
-                                <span class="item-meta-label text-caption">Indicaciones:</span>
-                                <span class="item-meta-text text-secondary text-caption">{{ med.indication | titlecase
-                                    }}</span>
-                            </div>
-                        </div>
-                        <div class="draft-divider"></div>
-                        <div class="draft-actions-row">
-                            <div class="qty">
-                                <button class="qty-btn" (click)="changeQuantity(i, -1)" [disabled]="med.quantity <= 1">
-                                    <mat-icon class="sm">remove</mat-icon>
-                                </button>
-                                <span class="qty-value text-sm">{{ med.quantity }}</span>
-                                <button class="qty-btn" (click)="changeQuantity(i, 1)">
-                                    <mat-icon class="sm">add</mat-icon>
-                                </button>
-                            </div>
-                            <div class="draft-actions">
-                                <button matButton="tonal" class="btn-icon btn-info" matTooltip="Editar"
-                                    (click)="$event.stopPropagation(); editMedication.emit(i)">
-                                    <mat-icon>edit</mat-icon>
-                                </button>
-                                <button matButton="tonal" class="btn-icon mat-error" matTooltip="Quitar"
-                                    (click)="$event.stopPropagation(); removeMedication.emit(i)">
-                                    <mat-icon>delete_outline</mat-icon>
-                                </button>
-                            </div>
-                        </div>
+                        <ui-draft-tag variant="pill" class="rx-draft-tag" />
                     </div>
-                </ng-container>
-                <div class="draft-footer text-sm">
-                    <div class="draft-summary">
-                        Total: <b>{{ getTotalQuantity() }} unidad(es)</b>
-                    </div>
-                </div>
-            </div>
 
-            <div class="draft-alert" *ngIf="draftMedications.length === 0">
-                <ui-alert variant="info" fullwidth transparent>
-                    Usá el botón <strong>+ Medicamento</strong> para agregar uno al borrador.
-                </ui-alert>
-            </div>
+                    <div class="rx-draft-body">
+                        <div class="draft-errors" *ngIf="hasDraftMedicationErrors">
+                            <ng-container *ngFor="let med of draftMedications">
+                                <ui-alert *ngIf="med.sendError" variant="error" [fullwidth]="true">
+                                    <strong>{{ (med.supply?.nombre || med.magistral?.nombre || 'Medicamento') |
+                                        titlecase }}:</strong>
+                                    {{ med.sendError }}
+                                </ui-alert>
+                            </ng-container>
+                        </div>
 
-            <div class="accordion-wrapper" *ngIf="prescriptions.length > 0">
-                <div class="accordion-wrapper-header text-sm">
-                    <ui-icon icon="history" size="md" />
-                    Historial de recetas
-                </div>
-                <mat-accordion class="accordion">
-                    <mat-expansion-panel *ngFor="let entry of prescriptionEntries" class="history-panel"
-                        togglePosition="before" [expanded]="expandedEntryKey === entry.key"
-                        (opened)="expandedEntryKey = entry.key"
-                        (closed)="expandedEntryKey === entry.key && (expandedEntryKey = null)">
-                        <mat-expansion-panel-header class="history-panel-header">
-                            <div class="history-item rx-history-item">
-                                <div class="rx-main">
-                                    <div class="item-body">
-                                        <div class="item-title text-sm">{{ getPrescriptionMedName(entry.base) | titlecase }}
-                                        </div>
-                                        <div class="item-meta">
-                                            <small class="item-meta-text text-caption mono">{{ entry.recetas[0].date |
-                                                date:'dd/MM/yyyy'}}</small>
-                                            <small *ngIf="isRxDuplicate(entry.base) || isRxTriplicate(entry.base)"
-                                                class="item-meta-text">•</small>
-                                            <small *ngIf="isRxDuplicate(entry.base)"
-                                                class="item-meta-text">Duplicado</small>
-                                            <small *ngIf="isRxTriplicate(entry.base)"
-                                                class="item-meta-text">Triplicado</small>
-                                            <small *ngIf="entry.isGroup" class="item-meta-text">•</small>
-                                            <small *ngIf="entry.isGroup" class="item-meta-text">Tratamiento {{
-                                                getTreatmentMonths(entry) }} meses</small>
-
+                        <ng-container *ngIf="draftMedications.length > 0; else emptyPrescriptionDraft">
+                            <ng-container *ngFor="let med of draftMedications; let i = index">
+                                <article class="rx-draft-item">
+                                    <div class="rx-draft-item-head">
+                                        <span class="rx-draft-num text-caption mono text-highlight"
+                                            aria-hidden="true"><strong>{{ formatDraftIndex(i) }}</strong></span>
+                                        <div class="rx-draft-item-main">
+                                            <h4 class="rx-draft-item-name text-subtitle">{{ (med.supply?.nombre ||
+                                                med.magistral?.nombre || 'Medicamento') | titlecase }}</h4>
+                                            <div class="chip-row rx-draft-item-badges"
+                                                *ngIf="med.duplicate || med.triplicate || med.tratamientoProlongado">
+                                                <ui-badge-chip ghost *ngIf="med.duplicate"
+                                                    variant="warning">Duplicado</ui-badge-chip>
+                                                <ui-badge-chip ghost *ngIf="med.triplicate"
+                                                    variant="error">Triplicado</ui-badge-chip>
+                                                <ui-badge-chip ghost *ngIf="med.tratamientoProlongado"
+                                                    variant="info">Tratamiento {{ med.tratamientoProlongado }}
+                                                    meses</ui-badge-chip>
+                                            </div>
+                                            <p class="rx-draft-item-sub text-sm text-secondary"
+                                                *ngIf="getDraftSubtitle(med) as subtitle">{{ subtitle }}</p>
+                                            <div class="rx-draft-facts"
+                                                *ngIf="med.diagnostic || med.indication || getDraftObraSocial(med)">
+                                                <p class="rx-draft-fact" *ngIf="med.diagnostic">
+                                                    <span
+                                                        class="rx-draft-fact-k text-secondary text-xs">Diagnóstico</span>
+                                                    <span class="rx-draft-fact-v rx-draft-fact-v--clamp text-xs">{{
+                                                        med.diagnostic | titlecase }}</span>
+                                                </p>
+                                                <p class="rx-draft-fact" *ngIf="med.indication">
+                                                    <span
+                                                        class="rx-draft-fact-k text-secondary text-xs">Indicaciones</span>
+                                                    <span class="rx-draft-fact-v rx-draft-fact-v--clamp text-xs">{{
+                                                        med.indication | titlecase }}</span>
+                                                </p>
+                                                <p class="rx-draft-fact" *ngIf="getDraftObraSocial(med) as obraSocial">
+                                                    <span class="rx-draft-fact-k text-secondary text-xs">Obra social</span>
+                                                    <span class="rx-draft-fact-v text-xs">{{ obraSocial | titlecase }}</span>
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
-                                    <button matButton="outlined" color="info" class="btn-sm rx-reuse-btn"
-                                        title="Reutilizar receta"
-                                        (click)="$event.stopPropagation(); duplicateDocument.emit({ type: 'prescription', document: entry.base })">
-                                        Reutilizar
-                                    </button>
-                                </div>
-                            </div>
-                        </mat-expansion-panel-header>
-                        <ng-container
-                            *ngTemplateOutlet="prescriptionExpanded; context: { $implicit: entry.base }"></ng-container>
-                        <ng-container *ngIf="entry.isGroup">
-                            <ng-container
-                                *ngTemplateOutlet="treatmentRecetas; context: { $implicit: entry }"></ng-container>
-                        </ng-container>
-                    </mat-expansion-panel>
-                </mat-accordion>
-                <div class="accordion-wrapper-footer">
-                    <button matButton="tonal" class="btn-sm" (click)="viewFullHistory.emit()">Ver historial
-                        completo</button>
-                </div>
-            </div>
 
-            <div class="accordion-wrapper" *ngIf="prescriptions.length === 0">
-                <div class="accordion-wrapper-header text-sm">
-                    <ui-icon icon="history" size="sm" />
-                    Historial de recetas
+                                    <div class="rx-draft-controls">
+                                        <div class="qty">
+                                            <button type="button" class="qty-btn" (click)="changeQuantity(i, -1)"
+                                                [disabled]="med.quantity <= 1"
+                                                [attr.aria-label]="'Quitar una unidad de ' + (med.supply?.nombre || med.magistral?.nombre || 'Medicamento')">
+                                                <mat-icon class="sm">remove</mat-icon>
+                                            </button>
+                                            <output class="qty-value text-sm"
+                                                [attr.aria-label]="'Cantidad de ' + (med.supply?.nombre || med.magistral?.nombre || 'Medicamento')">
+                                                {{ med.quantity }}
+                                            </output>
+                                            <button type="button" class="qty-btn" (click)="changeQuantity(i, 1)"
+                                                [attr.aria-label]="'Agregar una unidad de ' + (med.supply?.nombre || med.magistral?.nombre || 'Medicamento')">
+                                                <mat-icon class="sm">add</mat-icon>
+                                            </button>
+                                        </div>
+                                        <div class="rx-draft-actions">
+                                            <button type="button" matButton="tonal" class="btn-icon btn-info"
+                                                matTooltip="Editar" aria-label="Editar medicamento"
+                                                (click)="$event.stopPropagation(); editMedication.emit(i)">
+                                                <mat-icon>edit</mat-icon>
+                                            </button>
+                                            <button type="button" matButton="tonal" class="btn-icon mat-error"
+                                                matTooltip="Quitar" aria-label="Quitar medicamento"
+                                                (click)="$event.stopPropagation(); removeMedication.emit(i)">
+                                                <mat-icon>delete_outline</mat-icon>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </article>
+                            </ng-container>
+
+                            <div class="rx-draft-add-wrap">
+                                <button type="button" matButton="outlined" class="block"
+                                    (click)="createDocument.emit('prescription')">
+                                    <mat-icon>add</mat-icon>
+                                    Agregar otro medicamento
+                                </button>
+                            </div>
+                        </ng-container>
+
+                        <ng-template #emptyPrescriptionDraft>
+                            <ui-empty-state icon="medication">
+                                <h4 class="rx-draft-empty-title text-base">La hoja todavía está vacía</h4>
+                                <p class="rx-draft-empty-text text-xs text-secondary">Agregá el primer medicamento para
+                                    empezar a armar la receta.</p>
+                            </ui-empty-state>
+                            <div class="rx-draft-add-wrap">
+                                <button type="button" matButton="outlined" class="block"
+                                    (click)="createDocument.emit('prescription')">
+                                    <mat-icon>add</mat-icon>
+                                    Agregar el primer medicamento
+                                </button>
+                            </div>
+                        </ng-template>
+                    </div>
+
+                    <div class="rx-draft-foot" *ngIf="draftMedications.length > 0">
+                        <span class="text-highlight text-sm">Total de la receta</span>
+                        <span class="text-highlight text-sm">{{ getTotalQuantity() }} {{ getTotalQuantity() === 1
+                            ? 'unidad' : 'unidades' }}
+                        </span>
+                    </div>
+                </ui-card>
+            </ui-card>
+
+            <section class="rx-history" *ngIf="visiblePrescriptionEntries.length > 0" aria-labelledby="rxHistoryTitle">
+                <div class="rx-history-head">
+                    <div class="rx-history-heading">
+                        <h3 class="text-subtitle rx-history-heading-title" id="rxHistoryTitle">Historial de recetas</h3>
+                        <ui-badge-chip variant="neutral">{{ prescriptions.length }}</ui-badge-chip>
+                    </div>
                 </div>
-                <ui-alert variant="neutral" fullwidth transparent>
+
+                <div class="rx-history-list" [class.has-more]="hasMorePrescriptionEntries">
+                    <mat-accordion class="rx-history-accordion" id="rxHistoryAccordion">
+                        <mat-expansion-panel *ngFor="let entry of displayedPrescriptionEntries; let first = first"
+                            class="rx-history-panel" [expanded]="expandedEntryKey === entry.key"
+                            (opened)="expandedEntryKey = entry.key"
+                            (closed)="expandedEntryKey === entry.key && (expandedEntryKey = null)" [hideToggle]="true">
+                            <mat-expansion-panel-header class="rx-history-panel-header">
+                                <div class="rx-history-row">
+                                    <ui-med-avatar icon="medication" />
+
+                                    <div class="rx-history-main">
+                                        <span class="rx-history-item-title text-subtitle"><span class="text-sm">{{
+                                                getPrescriptionMedName(entry.base) | titlecase }}</span></span>
+                                        <div class="rx-history-meta">
+                                            <small class="rx-history-date text-caption mono text-secondary">{{
+                                                getEntryDisplayDate(entry) | date:'dd/MM/yyyy' }}</small>
+                                            <ui-badge-chip *ngIf="first" ghost variant="neutral"
+                                                size="sm">Última</ui-badge-chip>
+                                            <ui-badge-chip *ngIf="isRxTriplicate(entry.base)" ghost variant="error"
+                                                size="sm">Triplicado</ui-badge-chip>
+                                            <ui-badge-chip *ngIf="isRxDuplicate(entry.base)" ghost variant="warning"
+                                                size="sm">Duplicado</ui-badge-chip>
+                                            <ui-badge-chip *ngIf="entry.isGroup" ghost variant="info"
+                                                size="sm">Tratamiento {{ getTreatmentMonths(entry) }}
+                                                meses</ui-badge-chip>
+                                        </div>
+                                    </div>
+
+                                    <div class="rx-history-actions">
+                                        <button matButton="text" type="button" class="btn-sm rx-reuse-btn"
+                                            [attr.aria-label]="'Reutilizar receta de ' + getPrescriptionMedName(entry.base)"
+                                            (keydown)="$event.stopPropagation()"
+                                            (click)="$event.stopPropagation(); duplicateDocument.emit({ type: 'prescription', document: entry.base })">
+                                            <mat-icon>content_copy</mat-icon>
+                                            Reutilizar
+                                        </button>
+                                        <span class="rx-history-chevron" aria-hidden="true"
+                                            [class.is-open]="expandedEntryKey === entry.key">
+                                            <mat-icon class="sm">expand_more</mat-icon>
+                                        </span>
+                                    </div>
+                                </div>
+                            </mat-expansion-panel-header>
+
+                            <ng-container
+                                *ngTemplateOutlet="prescriptionExpanded; context: { $implicit: entry }"></ng-container>
+                        </mat-expansion-panel>
+                    </mat-accordion>
+
+                    <button *ngIf="hasMorePrescriptionEntries" type="button" class="rx-history-expand-btn"
+                        [class.is-expanded]="historyExpanded" [attr.aria-expanded]="historyExpanded"
+                        [attr.aria-label]="historyExpanded ? 'Colapsar historial' : 'Mostrar más recetas'"
+                        [attr.title]="historyExpanded ? 'Colapsar historial' : 'Mostrar más recetas'"
+                        aria-controls="rxHistoryAccordion" (click)="toggleHistory()">
+                        <mat-icon class="sm">expand_more</mat-icon>
+                    </button>
+                </div>
+            </section>
+
+            <section class="rx-history rx-history-empty" *ngIf="prescriptions.length === 0"
+                aria-labelledby="rxHistoryEmptyTitle">
+                <div class="rx-history-head">
+                    <div class="rx-history-heading">
+                        <h3 class="text-subtitle rx-history-heading-title" id="rxHistoryEmptyTitle">Historial de recetas
+                        </h3>
+                    </div>
+                </div>
+                <ui-alert variant="neutral" fullwidth>
                     No hay recetas previas para este paciente
                 </ui-alert>
-            </div>
+            </section>
 
         </div>
 
@@ -396,7 +456,7 @@
                                         <span class="anulate-label">{{ getCertAnulateLabel(c) }}</span>
                                     </div>
                                 </div>
-                                <ui-badge-chip [status]="c.status"></ui-badge-chip>
+                                <ui-badge-chip ghost [status]="c.status"></ui-badge-chip>
                                 <button matButton="outlined" color="info" class="btn-sm" title="Reutilizar certificado"
                                     (click)="$event.stopPropagation(); duplicateDocument.emit({ type: 'certificate', document: c })">
                                     Reutilizar
@@ -485,7 +545,7 @@
                                         <small *ngIf="p.diagnostic" class="item-meta-text">{{ p.diagnostic }}</small>
                                     </div>
                                 </div>
-                                <ui-badge-chip [status]="p.status"></ui-badge-chip>
+                                <ui-badge-chip ghost [status]="p.status"></ui-badge-chip>
                                 <button matButton="outlined" color="info" class="btn-sm" title="Reutilizar practica"
                                     (click)="$event.stopPropagation(); duplicateDocument.emit({ type: 'practice', document: p })">
                                     Reutilizar

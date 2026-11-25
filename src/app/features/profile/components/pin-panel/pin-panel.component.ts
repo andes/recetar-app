@@ -9,7 +9,7 @@ import { finalize, takeUntil } from 'rxjs/operators';
 import { FormFieldComponent } from '@shared/components/form-field/form-field.component';
 import { UiAlertComponent } from '@shared/ui';
 import { NotificationService } from '@shared/services/notification.service';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 import { SecurityPinService } from '../../services/security-pin.service';
 
 @Component({
@@ -90,7 +90,7 @@ export class PinPanelComponent implements OnInit, OnDestroy {
                     this.hasPinActive = status.isActive;
                 },
                 error: (error) => {
-                    const msg = getHttpErrorMessage(error, 'Error al cargar el estado del PIN');
+                    const msg = getUserFacingErrorMessage(error, 'Error al cargar el estado del PIN');
                     this.notification.error(msg);
                 }
             });
@@ -181,7 +181,7 @@ export class PinPanelComponent implements OnInit, OnDestroy {
                 this.statusChanged.emit();
             },
             error: (error) => {
-                const msg = getHttpErrorMessage(error, 'Error al activar el PIN');
+                const msg = getUserFacingErrorMessage(error, 'Error al activar el PIN');
                 this.notification.error(msg);
             }
         });
@@ -211,7 +211,7 @@ export class PinPanelComponent implements OnInit, OnDestroy {
                 this.statusChanged.emit();
             },
             error: (error) => {
-                const msg = getHttpErrorMessage(error, 'Error al cambiar el PIN');
+                const msg = getUserFacingErrorMessage(error, 'Error al cambiar el PIN');
                 this.notification.error(msg);
             }
         });
@@ -241,7 +241,7 @@ export class PinPanelComponent implements OnInit, OnDestroy {
                 this.statusChanged.emit();
             },
             error: (error) => {
-                const msg = getHttpErrorMessage(error, 'Error al desactivar el PIN');
+                const msg = getUserFacingErrorMessage(error, 'Error al desactivar el PIN');
                 this.notification.error(msg);
             }
         });

@@ -2,8 +2,9 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Patient } from '@interfaces/patients';
-import { UiBadgeChipComponent, UiEntityComponent, UiListItemComponent, UiPatientAvatarComponent } from '@shared/ui';
+import { UiBadgeChipComponent, UiListItemComponent, UiPatientAvatarComponent } from '@shared/ui';
 import { formatDni, formatName, getAge } from '@utils/patient-format';
 
 @Component({
@@ -15,8 +16,8 @@ import { formatDni, formatName, getAge } from '@utils/patient-format';
         CommonModule,
         MatButtonModule,
         MatIconModule,
+        MatTooltipModule,
         UiBadgeChipComponent,
-        UiEntityComponent,
         UiListItemComponent,
         UiPatientAvatarComponent,
     ]
@@ -41,5 +42,13 @@ export class PatientListItemComponent {
 
     get statusKey(): string {
         return (this.patient.status || this.patient.estado || '').toLowerCase();
+    }
+
+    get statusIcon(): string | undefined {
+        return this.statusKey === 'validado' ? 'verified_user' : undefined;
+    }
+
+    get obraSocialName(): string {
+        return this.patient.obraSocial?.nombre || '';
     }
 }

@@ -64,7 +64,7 @@ const GRACE_MS = 2 * 60 * 60 * 1000;
 
             .undo-fill {
                 height: 100%;
-                background: var(--secondary);
+                background: var(--secondary-solid);
                 border-radius: 2px;
                 transition: width 1s linear;
             }

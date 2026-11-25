@@ -41,7 +41,7 @@ import { Component, Input } from '@angular/core';
         /* Variants */
         .avatar.neutral { background: var(--bg-raised); color: var(--text-primary); }
         .avatar.primary { background: var(--primary-50);     color: var(--text-primary); }
-        .avatar.colored { background: var(--secondary);      color: #fff; }
+        .avatar.colored { background: var(--secondary-solid);      color: #fff; }
     `]
 })
 export class UiAvatarComponent {

@@ -19,6 +19,12 @@
     padding: var(--space-10) var(--space-6)
     background: var(--bg-body)
 
+    // Variante para formularios sobre superficie card (login y registros).
+    // El borde de los inputs se refuerza porque queda blanco sobre blanco.
+    &.on-card
+        background: var(--bg-card)
+        --input-border-color: var(--border-strong)
+
     @media (min-width: $small-devices + 1px)
         padding: var(--space-12) var(--space-8)
 

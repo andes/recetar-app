@@ -1,0 +1,64 @@
+:host
+    --dialog-inset: var(--space-5)
+    --detail-panel-padding-x: var(--dialog-inset)
+    display: flex
+    flex-direction: column
+    width: 100%
+    height: min(680px, calc(100vh - 96px))
+    min-height: 0
+
+.patient-detail-dialog-card
+    min-height: 0
+
+.patient-detail-dialog-icon
+    width: 32px
+    height: 32px
+    border-radius: 50%
+    display: flex
+    align-items: center
+    justify-content: center
+    flex-shrink: 0
+    border: 2px solid var(--secondary-500)
+    background: var(--bg-card)
+    color: var(--secondary-500)
+
+.patient-detail-dialog-close
+    width: 36px
+    height: 36px
+    padding: 0
+
+.patient-detail-dialog-content
+    flex: 1
+    min-height: 0
+    display: flex
+    flex-direction: column
+
+.patient-detail-dialog-detail
+    flex: 1
+    min-height: 0
+    display: flex
+    flex-direction: column
+    overflow: hidden
+    padding-top: var(--dialog-inset)
+
+.patient-detail-dialog-edit-scroll
+    flex: 1
+    min-height: 0
+    overflow-y: auto
+    padding: var(--dialog-inset) var(--dialog-inset) var(--space-3)
+
+.patient-detail-dialog-error
+    flex-shrink: 0
+    padding: var(--space-3) var(--dialog-inset) 0
+
+.patient-detail-dialog-actions
+    flex-shrink: 0
+    display: flex
+    align-items: center
+    justify-content: flex-end
+    gap: var(--space-2)
+    padding: var(--space-3) var(--dialog-inset) var(--dialog-inset)
+
+.btn-spinner
+    display: inline-block
+    margin-right: var(--space-1)

@@ -5,7 +5,7 @@ import { NewPrescriptionComponent } from './pages/new-prescription/new-prescript
 
 const routes: Routes = [
     {
-        path: 'prescription/new',
+        path: 'prescripcion',
         component: NewPrescriptionComponent,
         canActivate: [AuthGuard]
     }

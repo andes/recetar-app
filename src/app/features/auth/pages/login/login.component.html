@@ -2,7 +2,7 @@
 
     <div class="split-layout">
 
-        <div class="form-panel">
+        <div class="form-panel on-card">
             <div class="form-wrapper">
 
                 <div class="logo-area">
@@ -10,32 +10,42 @@
                     <span class="brand-subtitle">Receta Electrónica de Neuquén</span>
                 </div>
 
-                <form [formGroup]="loginForm" #loginNgForm="ngForm" (ngSubmit)="onSubmitEvent(loginForm, loginNgForm)"
-                    autocomplete="off" novalidate>
+                <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" autocomplete="on" novalidate>
 
                     <div class="form-header">
                         <h2>Iniciar sesión</h2>
                         <p><small>Ingresá tus credenciales para acceder al sistema</small></p>
                     </div>
 
-                    <app-form-field type="text" label="Usuario" [control]="identifier"
-                        placeholder="Tu nombre de usuario" [errors]="loginErrors" [submitted]="submitted">
-                    </app-form-field>
+                    @if (serverError) {
+                    <ui-alert role="alert" [variant]="serverErrorVariant" [fullwidth]="true"
+                        [description]="serverErrorDescription"
+                        [action]="serverErrorAction?.label"
+                        [actionRouterLink]="serverErrorAction?.route">
+                        {{ serverError }}
+                    </ui-alert>
+                    }
+
+                    <app-form-field type="text" label="Usuario" [control]="identifier" autocomplete="username"
+                        placeholder="Tu nombre de usuario" [errors]="loginErrors" [submitted]="submitted" />
 
                     <app-form-field [type]="hide ? 'password' : 'text'" label="Contraseña" [control]="password"
-                        placeholder="••••••••" [suffixIcon]="hide ? 'visibility_off' : 'visibility'"
-                        [errors]="loginErrors" [submitted]="submitted" (suffixClick)="togglePasswordVisibility()">
-                    </app-form-field>
+                        autocomplete="current-password" placeholder="••••••••"
+                        [suffixIcon]="hide ? 'visibility' : 'visibility_off'"
+                        [suffixAriaLabel]="hide ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+                        [errors]="loginErrors" [submitted]="submitted" (suffixClick)="togglePasswordVisibility()" />
 
-                    @if (showSubmit) {
-                    <mat-spinner [color]="spinnerColor" [diameter]="spinnerDiameter"></mat-spinner>
-                    }
-                    @if (!showSubmit) {
-                    <button type="submit" matButton="tonal">Iniciar sesión</button>
-                    }
+                    <button matButton="filled" type="submit" [disabled]="isSubmitting">
+                        @if (isSubmitting) {
+                        <mat-spinner diameter="20"></mat-spinner>
+                        <span>Ingresando…</span>
+                        } @else {
+                        <span>Iniciar sesión</span>
+                        }
+                    </button>
 
                     <div class="form-footer">
-                        <small><a (click)="forgot()">Olvidé mi contraseña</a></small>
+                        <small><a routerLink="/auth/forgot-password">Olvidé mi contraseña</a></small>
 
                         <div class="register-links">
                             <button matButton="outlined" type="button" (click)="newUser()">

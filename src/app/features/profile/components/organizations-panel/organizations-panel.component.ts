@@ -7,7 +7,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Subject } from 'rxjs';
 import { finalize, take, takeUntil } from 'rxjs/operators';
 import { NotificationService } from '@shared/services/notification.service';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 import { UiEmptyStateComponent } from '@shared/ui/empty-state.component';
 import { UiBadgeChipComponent } from '@shared/ui/badge-chip.component';
 import { SubOrganization } from '@interfaces/organizations';
@@ -68,7 +68,7 @@ export class OrganizationsPanelComponent implements OnInit, OnDestroy {
                     this.organizaciones = organizations;
                 },
                 error: (error) => {
-                    const msg = getHttpErrorMessage(error, 'Error al cargar las organizaciones');
+                    const msg = getUserFacingErrorMessage(error, 'Error al cargar las organizaciones');
                     this.notification.error(msg);
                 }
             });
@@ -128,7 +128,7 @@ export class OrganizationsPanelComponent implements OnInit, OnDestroy {
                     this.changed.emit();
                 },
                 error: (error) => {
-                    const msg = getHttpErrorMessage(error, 'Error al guardar las organizaciones');
+                    const msg = getUserFacingErrorMessage(error, 'Error al guardar las organizaciones');
                     this.notification.error(msg);
                     this.loadOrganizations();
                 }

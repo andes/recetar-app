@@ -1,5 +1,11 @@
 @use 'styles/variables' as *
 
+:host
+    display: block
+    width: 100%
+    min-width: 0
+    max-width: 100%
+
 .magistral-result
     flex: 1
     min-width: 0
@@ -60,30 +66,53 @@
                 box-shadow: none !important
 
 .search-results
+    display: flex
+    flex-direction: column
+    gap: var(--space-2)
+    min-width: 0
+    max-width: 100%
     overflow: hidden
     animation: fadeIn .2s ease
 
-// ==================== SEARCH RESULTS ====================
-
-.search-result
+.med-result-content
     display: flex
     align-items: center
     gap: var(--space-3)
-    padding: 14px 16px
-    cursor: pointer
-    border-bottom: 1px solid var(--border-color)
-    transition: background .12s
+    min-width: 0
+    width: 100%
 
-    &:last-child
-        border-bottom: none
+    app-medication-item
+        flex: 1
+        min-width: 0
 
-    &:active
-        background: var(--hover-bg)
-
-.result-chevron
-    color: var(--border-color)
-    font-size: 20px
+.med-result-chevron
     flex-shrink: 0
+    width: 20px
+    height: 20px
+    font-size: 20px
+    line-height: 20px
+    color: var(--text-secondary)
+
+.med-result-body
+    flex: 1
+    min-width: 0
+    display: flex
+    flex-direction: column
+    gap: var(--space-1)
+
+.med-result-name
+    display: block
+    min-width: 0
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+
+.magistral-search-meta
+    min-width: 0
+    color: var(--text-secondary)
+    overflow: hidden
+    white-space: nowrap
+    text-overflow: ellipsis
 
 // ==================== FREQUENT MEDICATIONS GRID ====================
 

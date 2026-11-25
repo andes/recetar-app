@@ -13,7 +13,7 @@ import { FormFieldComponent } from '@shared/components/form-field/form-field.com
 import { NotificationService } from '@shared/services/notification.service';
 import { UiBadgeChipComponent, UiCardComponent, UiTabsComponent } from '@shared/ui';
 import type { UiTabItem } from '@shared/ui';
-import { getHttpErrorMessage } from '@shared/utils/http-error.util';
+import { getUserFacingErrorMessage } from '@shared/utils/error-presentation.util';
 import { cuilValidator } from '@utils/custome-validators/cuil.validator';
 import { finalize, map } from 'rxjs/operators';
 import {
@@ -197,7 +197,7 @@ export class PatientEditFormComponent implements OnChanges {
             },
             error: (error) => {
                 this.isSaving = false;
-                this.serverError = getHttpErrorMessage(error, 'No fue posible guardar el paciente');
+                this.serverError = getUserFacingErrorMessage(error, 'No fue posible guardar el paciente');
             }
         });
     }
@@ -234,7 +234,7 @@ export class PatientEditFormComponent implements OnChanges {
             },
             error: (error) => {
                 this.notification.error(
-                    getHttpErrorMessage(error, 'No se pudo validar el paciente'),
+                    getUserFacingErrorMessage(error, 'No se pudo validar el paciente'),
                 );
             }
         });

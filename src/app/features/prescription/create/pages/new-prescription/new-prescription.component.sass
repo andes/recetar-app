@@ -55,9 +55,9 @@
     background: var(--bg-card)
 
     &.completed
-        background: var(--secondary)
+        background: var(--secondary-solid)
         color: var(--text-primary-light)
-        border-color: var(--secondary)
+        border-color: var(--secondary-solid)
 
 // ============================================
 // STEP CARD 1 — PATIENT SEARCH
@@ -121,13 +121,26 @@
     animation: fadeIn .25s ease
 
     .patient-selected-body
-        display: flex
-        flex-direction: row
+        display: grid
+        grid-template-columns: auto minmax(0, 1fr)
         align-items: center
-        gap: var(--space-3)
+        column-gap: var(--space-3)
+        row-gap: var(--space-3)
         min-width: 0
 
+        @media (min-width: $small-devices + 1px)
+            display: flex
+            flex-direction: row
+            align-items: center
+            gap: var(--space-3)
+
+    .patient-selected-avatar
+        grid-column: 1
+        grid-row: 1
+
     .info
+        grid-column: 2
+        grid-row: 1
         flex: 1
         min-width: 0
 
@@ -137,23 +150,34 @@
             align-items: center
             gap: var(--space-2)
             margin-bottom: var(--space-1)
+            min-width: 0
 
-            .name-text
-                overflow: hidden
-                white-space: nowrap
-                text-overflow: ellipsis
-                min-width: 0
+        .name-text
+            display: block
+            min-width: 0
+            overflow: hidden
+            white-space: nowrap
+            text-overflow: ellipsis
 
-            .autopercibido
-                font-weight: 400
-                font-style: italic
-                color: var(--text-secondary)
+            &--autopercibido
+                text-decoration: underline dotted
+                text-decoration-thickness: 1.5px
+                text-underline-offset: 4px
+                cursor: help
+
+                &:focus-visible
+                    outline: 2px solid var(--secondary)
+                    outline-offset: 2px
+                    border-radius: var(--radius-xs)
 
         .detail
             display: flex
             flex-wrap: wrap
             align-items: center
-            gap: var(--space-5)
+            gap: var(--space-3)
+
+            @media (min-width: $small-devices + 1px)
+                gap: var(--space-5)
 
             .patient-meta-item
                 display: inline-flex
@@ -171,34 +195,37 @@
                         display: inline-block
 
     .validated-icon
+        flex: none
+
         &.verified
             color: var(--success-text)
 
         &.temporal
             color: var(--warning-fill)
 
-        @media (min-width: $small-devices + 1px)
-            margin-left: var(--space-1)
-
-// ============================================
-// PATIENT CARD ACTIONS (in card header)
-// ============================================
-
-.patient-card-actions-desktop
-    display: none
-    align-items: center
-    gap: var(--space-1)
-
-    @media (min-width: $small-devices + 1px)
+    .patient-selected-actions
+        grid-column: 2
+        grid-row: 2
+        justify-self: end
         display: flex
+        align-items: center
+        gap: var(--space-2)
+        flex: none
 
-.patient-card-actions-mobile
-    display: flex
-    align-items: center
-    gap: var(--space-2)
+        @media (min-width: $small-devices + 1px)
+            grid-column: auto
+            grid-row: auto
+            justify-self: auto
 
-    @media (min-width: $small-devices + 1px)
-        display: none
+    .patient-action-btn
+        width: 44px
+        height: 44px
+        padding: 0
+        flex-shrink: 0
+
+        @media (min-width: $small-devices + 1px)
+            width: 40px
+            height: 40px
 
 // ============================================
 // Sidebar
@@ -317,10 +344,10 @@
         margin-left: auto
 
         ::ng-deep .mat-mdc-standard-chip
-            background: var(--secondary) !important
+            background: var(--secondary-solid) !important
 
         ::ng-deep .mat-mdc-chip-action-label
-            color: var(--btn-base-text)
+            color: var(--text-primary-light)
 
 .sidebar-items
     display: flex

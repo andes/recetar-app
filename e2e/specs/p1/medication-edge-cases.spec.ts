@@ -29,7 +29,7 @@ test.describe('Búsqueda y carga de medicamentos', () => {
         await prescription.editFirstDraftMedication();
         await page.getByLabel('Cantidad', { exact: true }).fill('2');
         await prescription.confirmMedication();
-        await expect(page.locator('.draft-item .qty-value')).toHaveText('2');
+        await expect(page.locator('.rx-draft-item .qty-value')).toHaveText('2');
 
         await prescription.removeFirstDraftMedication();
         await prescription.expectDraftEmpty();

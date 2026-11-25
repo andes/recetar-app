@@ -55,7 +55,7 @@ import { MatIconModule } from '@angular/material/icon';
 
         /* Variants */
         .icon-box.neutral   { background: var(--bg-card); color: var(--text-primary); }
-        .icon-box.primary   { background: var(--primary-200); color: var(--text-secondary); }
+        .icon-box.primary   { background: var(--primary-100); color: var(--text-secondary); }
         .icon-box.secondary { background: var(--secondary-50); color: var(--text-secondary); }
         .icon-box.success   { background: var(--success-bg); color: var(--success-text); }
         .icon-box.warning   { background: var(--warning-bg); color: var(--warning-fill); }

@@ -9,7 +9,8 @@ import { UiIconComponent } from './icon.component';
     template: `
         <div class="ui-card" [class.disabled]="disabled" [class.dashed]="dashed"
             [class.hidden]="hidden" [class.stretch]="stretch" [class.bordered]="bordered"
-            [class.accent]="accent">
+            [class.accent]="accent" [class.secondary]="variant === 'secondary'"
+            [class.flush]="flush" [class.fill]="fill">
 
             <div class="ui-card-header" *ngIf="title">
                 <div class="ui-card-icon">
@@ -51,6 +52,11 @@ import { UiIconComponent } from './icon.component';
 
         .ui-card.accent {
             border-color: var(--secondary);
+        }
+
+        .ui-card.secondary {
+            background: var(--secondary-50);
+            border-color: var(--secondary-200);
         }
 
         .ui-card.dashed {
@@ -115,17 +121,31 @@ import { UiIconComponent } from './icon.component';
             padding: var(--space-3);
         }
 
+        .ui-card.flush .ui-card-body {
+            padding: 0;
+        }
+
+        .ui-card.fill .ui-card-body {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
     `]
 })
 export class UiCardComponent {
     @Input() icon: string | undefined;
     @Input() title = '';
     @Input() subtitle = '';
-    @Input() variant: 'default' = 'default';
+    @Input() variant: 'default' | 'secondary' = 'default';
     @Input({ transform: booleanAttribute }) disabled = false;
     @Input({ transform: booleanAttribute }) dashed = false;
     @Input({ transform: booleanAttribute }) hidden = false;
     @Input({ transform: booleanAttribute }) stretch = false;
     @Input({ transform: booleanAttribute }) bordered = false;
     @Input({ transform: booleanAttribute }) accent = false;
+    @Input({ transform: booleanAttribute }) flush = false;
+    @Input({ transform: booleanAttribute }) fill = false;
 }

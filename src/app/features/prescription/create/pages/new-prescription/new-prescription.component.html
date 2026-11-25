@@ -70,26 +70,12 @@
                     <ng-template #step1num>1</ng-template>
                 </span>
 
-                <span cardAction *ngIf="draft.patient && !editingPatient">
-                    <div class="patient-card-actions-desktop">
-                        <button matButton="tonal" class="btn-icon" matTooltip="Editar paciente" (click)="editPatient()">
-                            <mat-icon>edit</mat-icon>
-                        </button>
-                        <button matButton="tonal" class="btn-icon mat-error" matTooltip="Quitar paciente"
-                            (click)="removePatient()">
-                            <mat-icon>person_off</mat-icon>
-                        </button>
-                    </div>
-                    <div class="patient-card-actions-mobile">
-                        <button matButton="tonal" class="btn-info" matTooltip="Editar paciente" (click)="editPatient()">
-                            <mat-icon>edit</mat-icon>
-                            <span>Editar</span>
-                        </button>
-                        <button matButton="tonal" class="btn-icon" matTooltip="Quitar paciente"
-                            (click)="removePatient()">
-                            <mat-icon>person_off</mat-icon>
-                        </button>
-                    </div>
+                <span cardAction *ngIf="draft.patient">
+                    <button matButton="outlined" class="mat-error" type="button" matTooltip="Quitar paciente"
+                        (click)="removePatient()">
+                        <mat-icon>person_off</mat-icon>
+                        Quitar
+                    </button>
                 </span>
 
                 <!-- Modo crear paciente -->
@@ -134,28 +120,20 @@
                     </ng-container>
                 </ng-container>
 
-                <!-- Modo editar paciente -->
-                <ng-container *ngIf="draft.patient && editingPatient">
-                    <app-edit-patient [patient]="draft.patient" (saved)="onPatientSaved($event)"
-                        (cancelled)="onPatientEditCancelled()">
-                    </app-edit-patient>
-                </ng-container>
-
                 <!-- Paciente seleccionado -->
-                <ng-container *ngIf="draft.patient && !editingPatient">
+                <ng-container *ngIf="draft.patient">
                     <div class="patient-selected-inner">
                         <div class="patient-selected-body">
-                            <span class="desktop-flex">
-                                <ui-patient-avatar [sex]="draft.patient.sex"
-                                    [genero]="draft.patient.genero || ''" />
-                            </span>
+                            <ui-patient-avatar class="patient-selected-avatar" variant="neutral"
+                                [sex]="draft.patient.sex" [genero]="draft.patient.genero || ''" />
                             <div class="info">
                                 <div class="name">
-                                    <span class="name-text">
-                                        <span>{{ formatName(draft.patient) }}</span>
-                                        <span class="autopercibido" *ngIf="draft.patient.nombreAutopercibido">
-                                            &mdash; {{ formatName(draft.patient, true) }}
-                                        </span>
+                                    <span class="name-text" [class.name-text--autopercibido]="draft.patient.nombreAutopercibido"
+                                        [matTooltip]="patientRealNameTooltip"
+                                        [matTooltipDisabled]="!draft.patient.nombreAutopercibido"
+                                        matTooltipPosition="above"
+                                        [attr.tabindex]="draft.patient.nombreAutopercibido ? 0 : null">
+                                        {{ patientDisplayName }}
                                     </span>
                                     <mat-icon *ngIf="validationStatus === 'validado'" class="validated-icon verified"
                                         matTooltip="Validado RENAPER">verified_user</mat-icon>
@@ -182,6 +160,17 @@
                                         <span class="mono">{{ getAge(draft.patient.fechaNac) }} años</span>
                                     </span>
                                 </div>
+                            </div>
+                            <div class="patient-selected-actions">
+                                <button matIconButton class="patient-action-btn" type="button"
+                                    matTooltip="Ver datos del paciente" aria-label="Ver datos del paciente"
+                                    (click)="viewPatient()">
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                                <button matIconButton class="patient-action-btn" type="button"
+                                    matTooltip="Editar paciente" aria-label="Editar paciente" (click)="editPatient()">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -382,15 +371,15 @@
 
                 <div class="sidebar-summary">
                     <div class="summary-cell">
-                        <span class="summary-label text-xs">Ítems</span>
+                        <span class="summary-label text-caption">Ítems</span>
                         <span class="mono text-subtitle">{{ draft.medications.length }}</span>
                     </div>
                     <div class="summary-cell" style="text-align: right;">
-                        <span class="summary-label text-xs">Unidades</span>
+                        <span class="summary-label text-caption">Unidades</span>
                         <span class="mono text-subtitle">{{ getTotalQuantity() }}</span>
                     </div>
                     <div class="summary-cell total-cell">
-                        <span class="summary-label text-xs">Total estimado</span>
+                        <span class="summary-label text-caption">Total estimado</span>
                         <span class="mono text-subtitle">${{ getTotalPrice().toFixed(2) }}</span>
                     </div>
                 </div>

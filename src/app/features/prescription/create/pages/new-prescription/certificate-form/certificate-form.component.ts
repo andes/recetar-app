@@ -36,7 +36,10 @@ export class CertificateFormComponent implements OnInit {
             this.form.markAllAsTouched();
             return;
         }
-        this.saved.emit(this.form.value);
+        this.saved.emit({
+            ...this.form.value,
+            cantDias: Number(this.form.value.cantDias),
+        });
     }
 
     cancel(): void {

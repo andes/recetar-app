@@ -178,7 +178,7 @@
       </div>
 
       <div fxLayout="row" fxLayoutAlign="end center">
-        <button matButton="raised" color="primary" (click)="addInsumo()"
+        <button matButton="elevated" color="primary" (click)="addInsumo()"
           [disabled]="!selectedSupply || !typeControl.value || !quantityControl.valid || ((selectedSupply?.requiereEspecificacion || requiresSpecificationControl.value) && !specificationControl.value) || saving">
           <mat-icon>add</mat-icon>
           Agregar
@@ -207,7 +207,7 @@
         </mat-list-item>
       </mat-list>
       <div fxLayout="row">
-        <button matButton="raised" color="primary" (click)="createPrescription()" fxFlex="100"
+        <button matButton="elevated" color="primary" (click)="createPrescription()" fxFlex="100"
           [disabled]="supplies.length === 0 || (isAmbitoPublico() && organizacionControl.invalid) || saving">
           <mat-spinner *ngIf="saving" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>
           Crear

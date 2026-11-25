@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { UiPatientAvatarComponent } from './patient-avatar.component';
 
 describe('UiPatientAvatarComponent', () => {
@@ -86,5 +87,18 @@ describe('UiPatientAvatarComponent', () => {
         expect(avatar.sexKey).toBe('other');
         expect(avatar.isOther).toBe(true);
         expect(avatar.icon).toBe('transgender');
+    });
+
+    it('aplica la variante neutra al contenedor', async () => {
+        await TestBed.configureTestingModule({
+            imports: [UiPatientAvatarComponent],
+        }).compileComponents();
+
+        const fixture = TestBed.createComponent(UiPatientAvatarComponent);
+        fixture.componentInstance.variant = 'neutral';
+        fixture.detectChanges();
+
+        const avatarElement = fixture.nativeElement.querySelector('.patient-avatar') as HTMLElement;
+        expect(avatarElement.classList.contains('neutral')).toBe(true);
     });
 });

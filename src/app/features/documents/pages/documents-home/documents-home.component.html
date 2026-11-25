@@ -1,8 +1,9 @@
 <app-canvas [showSidebar]="true" [sidebarItems]="sidebarItems" [noCard]="true" pageTitle="Gestión de Documentos"
     pageSubtitle="Busque, filtre y gestione recetas, certificados, prácticas e insumos">
 
-    <ui-drawer [open]="drawerOpen" [title]="drawerTitle" (closed)="closeDrawer()">
-        <app-document-detail-panel drawerContent [type]="selectedType || 'receta'" [document]="selectedDocument">
+    <ui-drawer [open]="drawerOpen" (closed)="closeDrawer()">
+        <app-document-detail-panel drawerContent [type]="selectedType || 'receta'" [document]="selectedDocument"
+            (close)="closeDrawer()">
         </app-document-detail-panel>
 
         <div class="drawer-actions" drawerFooter *ngIf="selectedDocument">

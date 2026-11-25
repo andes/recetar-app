@@ -1,9 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MixedPrescription } from '../../services/dispense.service';
 import { isAndesPrescription } from '../../services/prescription-source.util';
 import { Prescriptions } from '@interfaces/prescriptions';
 import AndesPrescriptions from '@interfaces/andesPrescriptions';
 import { needsPublicationWarning, PUBLICATION_WARNING } from '@shared/utils/publication.util';
+import { buildAndesMedicationDetail, buildLocalMedicationDetail } from '@shared/utils/medication-detail.util';
 
 @Component({
     selector: 'app-dispense-preview-panel',
@@ -14,6 +15,11 @@ import { needsPublicationWarning, PUBLICATION_WARNING } from '@shared/utils/publ
 export class DispensePreviewPanelComponent {
 
     @Input() prescription: MixedPrescription | null = null;
+    @Output() close = new EventEmitter<void>();
+
+    get headerTitle(): string {
+        return this.getMedicationName() || 'Receta';
+    }
 
     isAndes(item: MixedPrescription | null): item is AndesPrescriptions {
         return !!item && isAndesPrescription(item);
@@ -99,16 +105,10 @@ export class DispensePreviewPanelComponent {
     }
 
     getMedicationDetail(): string {
-        const andes = this.andes;
-        if (andes) { return andes.medicamento?.concepto?.fsn || ''; }
-        const first = this.local?.supplies?.[0];
-        const supply = first?.supply as any;
-        if (!supply) { return ''; }
-        const activePrinciple = supply.activePrinciple || supply.droga_descrip || '';
-        const power = supply.power || '';
-        const unity = supply.unity || '';
-        const firstPres = supply.firstPresentation || first?.quantityPresentation || '';
-        return [activePrinciple, firstPres ? `· ${firstPres}` : '', power ? `· ${power}${unity || ''}` : ''].filter(Boolean).join(' ');
+        const localSupply = this.local?.supplies?.[0]?.supply;
+        if (localSupply) { return buildLocalMedicationDetail(localSupply); }
+        if (this.andes) { return buildAndesMedicationDetail(this.andes.medicamento); }
+        return '';
     }
 
     getQuantity(): number {

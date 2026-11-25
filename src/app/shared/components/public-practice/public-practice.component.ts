@@ -8,6 +8,7 @@ import { catchError, switchMap } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
@@ -20,6 +21,7 @@ import { MatButtonModule } from '@angular/material/button';
         RouterModule,
         MatProgressSpinnerModule,
         MatIconModule,
+        MatChipsModule,
         MatButtonModule,
         PatientNamePipe
     ]

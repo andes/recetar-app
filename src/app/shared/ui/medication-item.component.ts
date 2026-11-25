@@ -3,25 +3,39 @@ import { CommonModule } from '@angular/common';
 import { PrescriptionItemResult, FrequentMedication } from '@shared/models/medication.types';
 import { VademecumEntry } from '@interfaces/vademecum';
 import { CapitalizePipe } from '../pipes/capitalize.pipe';
-import { UiMedAvatarComponent } from './med-avatar.component';
+import { UiBadgeChipComponent } from './badge-chip.component';
 
 @Component({
     standalone: true,
     selector: 'app-medication-item',
-    imports: [CommonModule, CapitalizePipe, UiMedAvatarComponent],
+    imports: [CommonModule, CapitalizePipe, UiBadgeChipComponent],
     host: {
         '[class.variant-search]': 'variant === \'search\'',
+        '[class.variant-detail]': 'variant === \'detail\'',
     },
     template: `
-        <ui-med-avatar />
         <div class="med-info">
-            <div class="med-name">{{ medName | titlecase }}</div>
-            <div class="med-detail">
-                <small>{{ medDetail | capitalize }}</small>
-                <span *ngIf="medPrice != null">
-                    <small> | </small><small class="mono">{{ medPriceLabel }}</small>
-                </span>
+            <div class="med-search-row">
+                <div class="med-search-name text-subtitle" [title]="medName">
+                    {{ medName | titlecase }}
+                </div>
+
+                <div class="med-search-badges" *ngIf="variant !== 'detail' && medPrice != null">
+                    <ui-badge-chip variant="info">
+                        {{ medPriceLabel }}
+                    </ui-badge-chip>
+                </div>
             </div>
+
+            <div class="med-detail text-xs mono text-secondary" [title]="medSearchDetail">
+                {{ medSearchDetail | capitalize }}
+            </div>
+        </div>
+
+        <div class="med-price" *ngIf="variant === 'detail' && medPrice != null">
+            <ui-badge-chip variant="info">
+                {{ medPriceLabel }}
+            </ui-badge-chip>
         </div>
     `,
     styles: [`
@@ -33,23 +47,55 @@ import { UiMedAvatarComponent } from './med-avatar.component';
             min-width: 0;
         }
 
+        :host(.variant-search) {
+            display: block;
+            width: 100%;
+        }
+
+        :host(.variant-detail) {
+            width: 100%;
+        }
+
         .med-info {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
             flex: 1;
+            width: 100%;
             min-width: 0;
         }
 
-        .med-name {
-            font-size: 13px;
-            font-weight: 500;
+        .med-search-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            min-width: 0;
+        }
+
+        .med-search-badges {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            flex-wrap: nowrap;
+            flex-shrink: 0;
+        }
+
+        .med-price {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .med-search-name {
+            flex: 1;
+            min-width: 0;
             overflow: hidden;
-            white-space: nowrap;
             text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .med-detail {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: 2px;
+            min-width: 0;
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
@@ -58,7 +104,7 @@ import { UiMedAvatarComponent } from './med-avatar.component';
 })
 export class MedicationItemComponent {
     @Input({ required: true }) medication!: VademecumEntry | PrescriptionItemResult | FrequentMedication;
-    @Input() variant: 'search' | 'frequent' = 'frequent';
+    @Input() variant: 'search' | 'frequent' | 'detail' = 'frequent';
 
     get medName(): string {
         if ('entry' in this.medication) { return this.medication.entry.nombre; }
@@ -73,11 +119,16 @@ export class MedicationItemComponent {
                 .filter(Boolean).join(' | ');
         }
         if ('concept' in this.medication) { return this.medication.concept.fsn; }
-        if ('nombre' in this.medication) {
-            return [this.drugLabel(this.medication), this.medication.accion_descrip, this.medication.presentacion]
+        if ('kind' in this.medication) {
+            return [this.medication.actionDesc, this.medication.presentation]
                 .filter(Boolean).join(' | ');
         }
-        return this.medication.presentation;
+        return [this.drugLabel(this.medication), this.medication.accion_descrip, this.medication.presentacion]
+            .filter(Boolean).join(' | ');
+    }
+
+    get medSearchDetail(): string {
+        return this.medDetail.replace(/ \| /g, ' · ');
     }
 
     private drugLabel(e: VademecumEntry): string {

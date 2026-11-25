@@ -159,11 +159,11 @@ import { PageEvent } from '@angular/material/paginator';
         }
 
         .paginator-select:hover {
-            border-color: var(--secondary-300, #a3a3ff);
+            border-color: var(--secondary-300, #bbb6f8);
         }
 
         .paginator-select:focus {
-            border-color: var(--secondary-300, #a3a3ff);
+            border-color: var(--secondary-300, #bbb6f8);
             box-shadow: var(--focus-ring);
         }
 

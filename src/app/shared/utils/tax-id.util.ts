@@ -2,6 +2,17 @@ export function normalizeTaxId(value?: string | null): string {
     return (value || '').replace(/\D/g, '');
 }
 
+export function formatTaxId(value?: string | null): string {
+    const digits = normalizeTaxId(value);
+    if (digits.length === 11) {
+        return `${digits.slice(0, 2)}-${digits.slice(2, 10)}-${digits.slice(10)}`;
+    }
+    if (digits.length > 2) {
+        return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+    }
+    return digits;
+}
+
 // Valida CUIT/CUIL argentino: 11 dígitos con dígito verificador.
 export function isValidCuitCuil(value?: string | null): boolean {
     const digits = normalizeTaxId(value);

@@ -56,10 +56,13 @@
         color: var(--error-fill)
 
 .form-actions .save-btn
-    background: var(--secondary)
+    background: var(--secondary-solid)
+    --mdc-filled-button-label-text-color: var(--text-primary-light)
+    --mat-button-filled-label-text-color: var(--text-primary-light)
+    color: var(--text-primary-light)
 
     &:hover:not([disabled])
-        background: var(--secondary-dark)
+        background: var(--secondary-solid-hover)
 
     mat-icon, mat-spinner
         margin-right: var(--space-2)

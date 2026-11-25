@@ -1,0 +1,53 @@
+<ui-card class="patient-detail-dialog-card" [title]="dialogTitle" [subtitle]="dialogSubtitle"
+    [flush]="true" [fill]="true">
+    <span cardIcon class="patient-detail-dialog-icon" aria-hidden="true">
+        <mat-icon class="sm">{{ isEditMode ? 'edit' : 'person' }}</mat-icon>
+    </span>
+
+    @if (!isEditMode) {
+        <button cardAction matIconButton type="button" class="patient-detail-dialog-close"
+            aria-label="Cerrar detalle" matTooltip="Cerrar" (click)="close()">
+            <mat-icon>close</mat-icon>
+        </button>
+    }
+
+    <div class="patient-detail-dialog-content">
+        @if (!isEditMode) {
+            <div class="patient-detail-dialog-detail">
+                <app-patient-detail-panel [patient]="patient" [showHeader]="false" />
+            </div>
+
+            <div class="patient-detail-dialog-actions">
+                <button matButton="outlined" type="button" (click)="close()">Cerrar</button>
+                <button matButton="filled" type="button" (click)="edit()">
+                    <mat-icon>edit</mat-icon>
+                    Editar
+                </button>
+            </div>
+        } @else {
+            <div class="patient-detail-dialog-edit-scroll">
+                <app-edit-patient [patient]="patient" [showActions]="false" [showHeader]="false" [inlineErrors]="true"
+                    (saved)="onPatientSaved($event)" (cancelled)="cancelEdit()"
+                    (savingChange)="onSavingChange($event)" (saveErrorChange)="onEditErrorChange($event)" />
+            </div>
+
+            @if (editError) {
+                <div class="patient-detail-dialog-error">
+                    <ui-alert variant="error" [fullwidth]="true" role="alert">{{ editError }}</ui-alert>
+                </div>
+            }
+
+            <div class="patient-detail-dialog-actions">
+                <button matButton="outlined" type="button" (click)="cancelEdit()" [disabled]="isSavingEdit">Cancelar</button>
+                <button matButton="filled" type="button" (click)="saveEdit()" [disabled]="isSavingEdit">
+                    @if (isSavingEdit) {
+                        <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+                    } @else {
+                        <mat-icon>save</mat-icon>
+                    }
+                    {{ isSavingEdit ? 'Guardando...' : 'Guardar' }}
+                </button>
+            </div>
+        }
+    </div>
+</ui-card>

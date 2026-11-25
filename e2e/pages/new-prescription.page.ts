@@ -18,7 +18,7 @@ export class NewPrescriptionPage {
     constructor(private readonly page: Page) {}
 
     async goto(): Promise<void> {
-        await this.page.goto('/prescription/new');
+        await this.page.goto('/prescripcion');
         await expect(this.page.getByRole('heading', { name: 'Nueva prescripción' })).toBeVisible();
     }
 
@@ -55,12 +55,12 @@ export class NewPrescriptionPage {
     }
 
     async openEditPatient(): Promise<void> {
-        await this.page.locator('.patient-card-actions-desktop button').first().click();
-        await expect(this.page.getByText('Editar paciente')).toBeVisible();
+        await this.page.getByRole('button', { name: 'Editar paciente', exact: true }).click();
+        await expect(this.page.getByRole('dialog').getByText('Editar paciente', { exact: true })).toBeVisible();
     }
 
     async removePatient(): Promise<void> {
-        await this.page.locator('.patient-card-actions-desktop button').last().click();
+        await this.page.getByRole('button', { name: 'Quitar', exact: true }).click();
     }
 
     async selectOrganization(name: string): Promise<void> {
@@ -94,7 +94,7 @@ export class NewPrescriptionPage {
     }
 
     async openMedicationForm(): Promise<void> {
-        await this.page.getByRole('button', { name: 'Medicamento', exact: true }).click();
+        await this.page.locator('.rx-draft-add-wrap button').click();
         await expect(this.page.getByRole('heading', { name: /Agregar medicamento|Editar medicamento/ })).toBeVisible();
     }
 
@@ -135,20 +135,20 @@ export class NewPrescriptionPage {
     }
 
     async removeFirstDraftMedication(): Promise<void> {
-        await this.page.locator('.draft-item .draft-actions button').last().click();
+        await this.page.locator('.rx-draft-item .rx-draft-actions button').last().click();
     }
 
     async editFirstDraftMedication(): Promise<void> {
-        await this.page.locator('.draft-item .draft-actions button').first().click();
+        await this.page.locator('.rx-draft-item .rx-draft-actions button').first().click();
         await expect(this.page.getByRole('heading', { name: 'Editar medicamento' })).toBeVisible();
     }
 
     async draftItemCount(): Promise<number> {
-        return this.page.locator('.draft-item').count();
+        return this.page.locator('.rx-draft-item').count();
     }
 
     async expectDraftItemCount(count: number): Promise<void> {
-        await expect(this.page.locator('.draft-item')).toHaveCount(count);
+        await expect(this.page.locator('.rx-draft-item')).toHaveCount(count);
     }
 
     async fillMedicationDetails(options: MedicationOptions): Promise<void> {
@@ -209,11 +209,12 @@ export class NewPrescriptionPage {
     }
 
     async expectDraftContains(text: string): Promise<void> {
-        await expect(this.page.locator('.draft-list')).toContainText(new RegExp(escapeRegExp(text), 'i'));
+        await expect(this.page.locator('.rx-draft-focus')).toContainText(new RegExp(escapeRegExp(text), 'i'));
     }
 
     async expectDraftEmpty(): Promise<void> {
-        await expect(this.page.locator('.draft-list')).toHaveCount(0);
+        await expect(this.page.locator('.rx-draft-item')).toHaveCount(0);
+        await expect(this.page.locator('.rx-draft-focus ui-empty-state')).toBeVisible();
     }
 
     async expectFinalizeEnabled(): Promise<void> {
